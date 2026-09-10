@@ -1,0 +1,31 @@
+<?php
+
+use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\ApplicationDocumentController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoomController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => view('home'))->name('home');
+Route::get('/rooms/{room:slug}', [RoomController::class, 'show'])->name('rooms.show');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/rooms/{room:slug}/apply', [RoomController::class, 'apply'])
+        ->middleware('throttle:applications')
+        ->name('rooms.apply');
+    Route::post('/applications/{application}/withdraw', [ApplicationController::class, 'withdraw'])
+        ->middleware('throttle:applications')
+        ->name('applications.withdraw');
+    Route::get('/documents/{application_document}', [ApplicationDocumentController::class, 'show'])
+        ->name('application-documents.show');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
