@@ -27,7 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Bulldog Living')
+            ->brandName('RentVie')
             ->colors([
                 'primary' => Color::hex('#1F3D2B'),
                 'danger' => Color::hex('#9C3B32'),

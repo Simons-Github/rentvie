@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "simon/rentvie",
     "type": "project",
-    "description": "Vienna coliving booking MVP rebuilt with Laravel, Livewire, and Filament.",
+    "description": "RentVie – booking platform concept for furnished WG rooms in Vienna (Laravel 12 portfolio project).",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {

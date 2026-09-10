@@ -27,7 +27,7 @@ class ApplicationRejectedNotification extends Notification implements ShouldQueu
         $this->application->loadMissing('room');
 
         return (new MailMessage)
-            ->subject('Update on your Bulldog Living application')
+            ->subject('Update on your RentVie application')
             ->greeting('Hi '.$notifiable->name.',')
             ->line('Your application for '.$this->application->room->title.' was not selected.')
             ->line($this->application->rejection_reason ?: 'Please browse other rooms — new ones open regularly.')

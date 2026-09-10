@@ -30,8 +30,8 @@ return [
             'answer' => 'MVP stays are 3–12 months. A later contract phase will confirm the exact Kündigungsfrist in a bilingual lease.',
         ],
         [
-            'question' => 'Is this the real Bulldog Living company?',
-            'answer' => 'No. This is a portfolio rebuild with placeholder data. It is not affiliated with Bulldog Real Estate GmbH and does not take real bookings or payments.',
+            'question' => 'Is RentVie a real rental company?',
+            'answer' => 'No. RentVie is an independent portfolio project inspired by real coliving booking platforms in Vienna. It has no connection to existing companies or brands and does not take real bookings or payments.',
         ],
     ],
     'testimonials' => [

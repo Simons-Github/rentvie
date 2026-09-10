@@ -1,6 +1,6 @@
 # Manual browser QA
 
-Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@example.com` / `password` (applicant) and `admin@bulldogliving.test` / `password` (admin). Local only.
+Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@example.com` / `password` (applicant) and `admin@rentvie.test` / `password` (admin). Local only.
 
 ## 1. Homepage `/`
 

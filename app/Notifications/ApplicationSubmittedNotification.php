@@ -27,7 +27,7 @@ class ApplicationSubmittedNotification extends Notification implements ShouldQue
         $this->application->loadMissing('room');
 
         return (new MailMessage)
-            ->subject('We received your Bulldog Living application')
+            ->subject('We received your RentVie application')
             ->greeting('Hi '.$notifiable->name.',')
             ->line('Your application for '.$this->application->room->title.' is in.')
             ->line('We will review it and email you as soon as there is a decision.')

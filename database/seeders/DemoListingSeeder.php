@@ -19,7 +19,7 @@ class DemoListingSeeder extends Seeder
     public function run(): void
     {
         $admin = User::query()->updateOrCreate(
-            ['email' => 'admin@bulldogliving.test'],
+            ['email' => 'admin@rentvie.test'],
             [
                 'name' => 'Alex Admin',
                 'password' => Hash::make('password'),
@@ -243,7 +243,7 @@ class DemoListingSeeder extends Seeder
                     'latitude' => $listing['lat'],
                     'longitude' => $listing['lng'],
                     'registration_possible' => $listing['registration'],
-                    'community_note' => 'Demo listing for the Bulldog Living rebuild. Fully furnished, all-inclusive rent, English-speaking support.',
+                    'community_note' => 'Demo listing for the RentVie portfolio project. Fully furnished, all-inclusive rent, English-speaking support.',
                     'is_published' => true,
                 ],
             );
@@ -259,7 +259,7 @@ class DemoListingSeeder extends Seeder
                         'deposit_cents' => 80000,
                         'size_sqm' => $roomData['size'],
                         'available_from' => $roomData['from'],
-                        'description' => "Fully furnished {$roomData['type']->label()} in {$property->name}. All-inclusive rent covers electricity, heating, internet, and shared cleaning. Move in within days — no Austrian guarantor required.\n\nThis is demo content for a portfolio rebuild and is not a real listing from Bulldog Real Estate GmbH.",
+                        'description' => "Fully furnished {$roomData['type']->label()} in {$property->name}. All-inclusive rent covers electricity, heating, internet, and shared cleaning. Move in within days — no Austrian guarantor required.\n\nThis is demo content for an independent portfolio project and is not a real rental listing.",
                         'video_tour_url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
                         'is_published' => true,
                     ],

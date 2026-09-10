@@ -20,7 +20,7 @@
         <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 bg-pine text-white px-3 py-2">Skip to rooms</a>
         <header class="border-b border-ink/10 bg-limestone-light/90 backdrop-blur sticky top-0 z-20">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-                <a href="{{ route('home') }}" class="font-serif text-2xl tracking-tight text-pine">Bulldog Living</a>
+                <a href="{{ route('home') }}" class="font-serif text-2xl tracking-tight text-pine">RentVie</a>
                 <nav class="flex flex-wrap items-center gap-4 text-sm font-medium">
                     <a href="{{ route('home') }}" class="hover:text-brick">Rooms</a>
                     @auth
@@ -44,8 +44,8 @@
         </main>
         <footer class="mt-16 border-t border-ink/10 px-4 py-10 text-sm text-ink/70">
             <div class="mx-auto max-w-6xl space-y-3">
-                <p class="font-serif text-lg text-ink">Bulldog Living</p>
-                <p>Portfolio rebuild of a Vienna coliving booking experience. Demo data only — not affiliated with Bulldog Real Estate GmbH, and not a real rental offer.</p>
+                <p class="font-serif text-lg text-ink">RentVie</p>
+                <p>Independent portfolio project inspired by Vienna coliving booking platforms. Demo data only — no connection to existing companies or brands, and not a real rental offer.</p>
             </div>
         </footer>
         @livewireScripts

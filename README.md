@@ -1,8 +1,10 @@
-# Bulldog Living
+# RentVie
 
-Portfolio rebuild of a Vienna coliving booking flow: a public room grid, an authenticated application with private document uploads, and a Filament admin that can accept or decline stays.
+RentVie is a booking-platform concept for furnished WG rooms in Vienna: a public room grid, an authenticated application with private document uploads, and a Filament admin that can accept or decline stays.
 
-This is **demo software**. It is not affiliated with Bulldog Real Estate GmbH, does not take real bookings or payments, and must not be used with real identity documents or live customer data.
+RentVie ist ein unabhängiges Portfolio-Projekt, inspiriert von realen Coliving-Buchungsplattformen in Wien. Keine Verbindung zu bestehenden Unternehmen oder Marken.
+
+This is **demo software**. It does not take real bookings or payments, and must not be used with real identity documents or live customer data.
 
 ## Stack
 
@@ -20,7 +22,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Create two MySQL databases (`bulldogliving` and `bulldogliving_testing`) and point `.env` at the first. Then:
+Create two MySQL databases (`rentvie` and `rentvie_testing`) and point `.env` at the first. Then:
 
 ```bash
 composer install
@@ -36,12 +38,12 @@ Local mail goes to the `log` driver. Run `php artisan queue:work` if you want qu
 ## Demo accounts — local development only
 
 > **Do not ship these credentials.**  
-> `admin@bulldogliving.test`, `maya@example.com`, `jonas@example.com` and the shared password `password` exist only for **local** `php artisan serve` / `migrate:fresh --seed`.  
+> `admin@rentvie.test`, `maya@example.com`, `jonas@example.com` and the shared password `password` exist only for **local** `php artisan serve` / `migrate:fresh --seed`.  
 > They must **never** be seeded, copied, or left enabled on any publicly reachable preview, staging, or production deployment.
 
 | Role | Email | Access |
 | --- | --- | --- |
-| Admin | `admin@bulldogliving.test` | `/admin` |
+| Admin | `admin@rentvie.test` | `/admin` |
 | Applicant | `maya@example.com` | apply + dashboard |
 | Applicant | `jonas@example.com` | apply + dashboard |
 
