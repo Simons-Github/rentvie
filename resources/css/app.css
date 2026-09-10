@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --livewire-progress-bar-color: #1F3D2B;
+}
