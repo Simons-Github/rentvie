@@ -1,0 +1,85 @@
+# Bulldog Living
+
+Portfolio rebuild of a Vienna coliving booking flow: a public room grid, an authenticated application with private document uploads, and a Filament admin that can accept or decline stays.
+
+This is **demo software**. It is not affiliated with Bulldog Real Estate GmbH, does not take real bookings or payments, and must not be used with real identity documents or live customer data.
+
+## Stack
+
+- PHP 8.3, Laravel 12, MySQL 8, Vite
+- Laravel Breeze (Blade) for applicant auth
+- Livewire 4 + Filament 5 for the public filters/wizard and `/admin`
+- Spatie Permission (`admin`, `applicant`)
+- Pest 3 against a **MySQL** test database (SQLite is the wrong tool here)
+- Queue driver: `database` (Horizon/Redis are phase 2)
+
+## Setup
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Create two MySQL databases (`bulldogliving` and `bulldogliving_testing`) and point `.env` at the first. Then:
+
+```bash
+composer install
+npm install
+php artisan migrate:fresh --seed
+php artisan storage:link
+npm run build
+php artisan serve
+```
+
+Local mail goes to the `log` driver. Run `php artisan queue:work` if you want queued application emails written out of process; tests use `QUEUE_CONNECTION=sync`.
+
+## Demo accounts — local development only
+
+> **Do not ship these credentials.**  
+> `admin@bulldogliving.test`, `maya@example.com`, `jonas@example.com` and the shared password `password` exist only for **local** `php artisan serve` / `migrate:fresh --seed`.  
+> They must **never** be seeded, copied, or left enabled on any publicly reachable preview, staging, or production deployment.
+
+| Role | Email | Access |
+| --- | --- | --- |
+| Admin | `admin@bulldogliving.test` | `/admin` |
+| Applicant | `maya@example.com` | apply + dashboard |
+| Applicant | `jonas@example.com` | apply + dashboard |
+
+Seeded listings are Unsplash placeholders, clearly marked as demo copy.
+
+## Before a production or public demo deploy
+
+1. **Do not run `DemoListingSeeder` in that environment.** Replace it with real inventory, or skip seeding users entirely and create a single operator account out of band.
+2. Generate a new `APP_KEY`. Confirm `.env` / host secrets are unique to that environment and are not committed.
+3. Set `APP_DEBUG=false`, `APP_ENV=production`, and force HTTPS (`SESSION_SECURE_COOKIE=true` behind TLS).
+4. Point mail, queue, and database at non-local services. Keep the `local` disk private; never expose `storage/app/private`.
+5. Run `composer audit` and `npm audit`. Wipe any previously seeded PII with a fresh migrate (no demo seeder).
+
+## How double-booking is prevented
+
+Multiple people may apply for the same room. The room is **not** reserved on submit.
+
+Only **Accept** in Filament occupies the room:
+
+1. `AcceptApplicationAction` starts a short DB transaction.
+2. It `lockForUpdate()`s the `rooms` row first (deterministic lock order).
+3. It creates a lease with status `pending_signature` and marks the application accepted.
+4. Sibling open applications for that room are rejected after the lease exists.
+5. Mail is queued with `afterCommit()`, so a rollback cannot notify.
+
+MySQL has no exclusion constraints, so occupancy is also enforced with a generated column `leases.occupies_room` (1 while status is `pending_signature` or `active`, otherwise NULL) and a unique index on `(room_id, occupies_room)`. A race that slips past the lock still fails with a unique violation, mapped to `RoomAlreadyOccupiedException`.
+
+Tests cover sequential double-accept, the unique constraint, and a two-connection `lockForUpdate` wait. Do not run this domain against SQLite.
+
+## Security notes
+
+- Application files live on the private `local` disk (`storage/app/private`). There is no public URL. Download goes through `application-documents.show` after the policy check.
+- Uploads are limited to PDF/JPG/PNG, 5 MB, and at most three files. MIME type is taken from file content, not the extension alone.
+- Login, register, apply, withdraw, and upload routes are rate-limited. Security headers (CSP, X-Frame-Options, nosniff) are applied globally.
+- PII kept in the demo: name, email, move-in date, motivation, ID and student certificate. Treat it as disposable; wipe with `php artisan migrate:fresh --seed`.
+
+Suggested CI: `php artisan test` against MySQL, plus `composer audit` and `npm audit`.
+
+## Phase 2 (not built)
+
+E-signature, Stripe, community, blog, i18n, Redis/Horizon. `leases.status` and `rooms.video_tour_url` are the intentional seams.
