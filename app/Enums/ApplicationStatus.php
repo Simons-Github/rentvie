@@ -17,12 +17,6 @@ enum ApplicationStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Submitted => 'Request sent',
-            self::UnderReview => 'In review',
-            self::Accepted => 'Accepted',
-            self::Rejected => 'Declined',
-            self::Withdrawn => 'Withdrawn',
-        };
+        return __('dashboard.statuses.'.$this->value);
     }
 }

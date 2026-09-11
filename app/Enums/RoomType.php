@@ -10,10 +10,6 @@ enum RoomType: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Single => 'Single room',
-            self::Double => 'Double room',
-            self::Studio => 'Studio',
-        };
+        return __('catalog.room_types.'.$this->value);
     }
 }

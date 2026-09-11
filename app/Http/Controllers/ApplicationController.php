@@ -14,6 +14,6 @@ class ApplicationController extends Controller
 
         $action->handle($application);
 
-        return back()->with('status', 'Application withdrawn.');
+        return back()->with('status', __('application.flash_withdrawn'));
     }
 }

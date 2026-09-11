@@ -9,9 +9,6 @@ enum ListingKind: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::SharedFlat => 'Shared flat (WG)',
-            self::Apartment => 'Private apartment',
-        };
+        return __('catalog.listing_kinds.'.$this->value);
     }
 }
