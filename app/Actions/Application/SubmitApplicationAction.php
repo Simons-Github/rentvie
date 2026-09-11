@@ -12,6 +12,7 @@ use App\Services\Availability\AvailabilityService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class SubmitApplicationAction
 {
@@ -27,15 +28,27 @@ class SubmitApplicationAction
      */
     public function handle(User $user, Room $room, array $payload): Application
     {
+        $alreadyOpen = Application::query()
+            ->where('user_id', $user->id)
+            ->where('room_id', $room->id)
+            ->open()
+            ->exists();
+
+        if ($alreadyOpen) {
+            throw ValidationException::withMessages([
+                'form' => __('application.errors.duplicate'),
+            ]);
+        }
+
         if (! $this->availability->isAvailable($room, $payload['desired_move_in'])) {
             throw ValidationException::withMessages([
-                'desired_move_in' => 'This room is no longer available for the selected move-in date.',
+                'desired_move_in' => __('application.errors.unavailable'),
             ]);
         }
 
         if (count($payload['documents']) < 1 || count($payload['documents']) > 3) {
             throw ValidationException::withMessages([
-                'documents' => 'Please upload between 1 and 3 documents.',
+                'form' => __('application.errors.documents'),
             ]);
         }
 
@@ -49,7 +62,7 @@ class SubmitApplicationAction
 
             if (array_intersect($detectedMimes, $allowedMimes) === []) {
                 throw ValidationException::withMessages([
-                    'documents' => 'Documents must be PDF, JPG, or PNG files.',
+                    'form' => __('application.errors.documents'),
                 ]);
             }
         }
@@ -67,6 +80,10 @@ class SubmitApplicationAction
             foreach ($payload['documents'] as $document) {
                 $file = $document['file'];
                 $path = $file->store('application-documents/'.$application->id, 'local');
+
+                if (! is_string($path) || $path === '') {
+                    throw new RuntimeException("Failed to store application document for application [{$application->id}].");
+                }
 
                 $application->documents()->create([
                     'type' => $document['type'],

@@ -10,7 +10,7 @@ class DashboardController extends Controller
     {
         $applications = auth()->user()
             ->applications()
-            ->with(['room.property.district', 'lease', 'documents'])
+            ->with(['room.property.district', 'lease.user', 'documents'])
             ->latest()
             ->get();
 

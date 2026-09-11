@@ -4,23 +4,33 @@ namespace App\Enums;
 
 enum LeaseStatus: string
 {
-    case PendingSignature = 'pending_signature';
-    case Active = 'active';
+    case Draft = 'draft';
+    case Sent = 'sent';
+    case Signed = 'signed';
+    case Void = 'void';
     case Ended = 'ended';
-    case Cancelled = 'cancelled';
+
+    /**
+     * @return list<self>
+     */
+    public static function occupying(): array
+    {
+        return [self::Draft, self::Sent, self::Signed];
+    }
 
     public function occupiesRoom(): bool
     {
-        return in_array($this, [self::PendingSignature, self::Active], true);
+        return in_array($this, self::occupying(), true);
     }
 
     public function label(): string
     {
         return match ($this) {
-            self::PendingSignature => 'Contract pending',
-            self::Active => 'Move-in confirmed',
+            self::Draft => 'Draft',
+            self::Sent => 'Awaiting signature',
+            self::Signed => 'Signed',
+            self::Void => 'Void',
             self::Ended => 'Ended',
-            self::Cancelled => 'Cancelled',
         };
     }
 }

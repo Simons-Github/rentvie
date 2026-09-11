@@ -5,6 +5,7 @@ namespace App\Actions\Application;
 use App\Enums\ApplicationStatus;
 use App\Exceptions\ApplicationNotReviewableException;
 use App\Exceptions\RoomAlreadyOccupiedException;
+use App\Jobs\GenerateLeaseContractJob;
 use App\Models\Application;
 use App\Models\Lease;
 use App\Models\Room;
@@ -102,6 +103,8 @@ class AcceptApplicationAction
             $sibling->loadMissing('user');
             $sibling->user->notify((new ApplicationRejectedNotification($sibling))->afterCommit());
         }
+
+        GenerateLeaseContractJob::dispatch($lease)->afterCommit();
 
         return $lease;
     }

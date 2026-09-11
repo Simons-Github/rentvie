@@ -42,7 +42,7 @@ class AvailabilityService
             'ends_on' => $application->proposedEndsOn(),
             'monthly_rent_cents' => $room->monthly_rent_cents,
             'deposit_cents' => $room->deposit_cents,
-            'status' => LeaseStatus::PendingSignature,
+            'status' => LeaseStatus::Draft,
         ]);
     }
 }

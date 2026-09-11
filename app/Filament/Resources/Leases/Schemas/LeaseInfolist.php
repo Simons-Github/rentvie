@@ -22,6 +22,8 @@ class LeaseInfolist
                         TextEntry::make('ends_on')->date(),
                         TextEntry::make('monthly_rent_cents')
                             ->formatStateUsing(fn ($state) => '€'.number_format(((int) $state) / 100, 0, '.', '')),
+                        TextEntry::make('signed_at')->dateTime()->placeholder('—'),
+                        TextEntry::make('signature_name')->placeholder('—'),
                     ]),
             ]);
     }

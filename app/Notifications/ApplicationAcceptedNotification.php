@@ -30,7 +30,7 @@ class ApplicationAcceptedNotification extends Notification implements ShouldQueu
             ->subject('Your Vienna room application was accepted')
             ->greeting('Hi '.$notifiable->name.',')
             ->line('Good news — you have been accepted for '.$this->application->room->title.'.')
-            ->line('The next step is the contract. In this demo, digital signature is a later phase, so we will mark it as pending for now.')
+            ->line('Your tenancy agreement is being prepared. Open your dashboard to review the PDF and sign it with your account name.')
             ->action('See your status', url('/dashboard'));
     }
 }

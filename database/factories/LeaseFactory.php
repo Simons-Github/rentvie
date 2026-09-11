@@ -26,7 +26,12 @@ class LeaseFactory extends Factory
             'ends_on' => now()->addWeeks(2)->addMonths(6)->subDay()->toDateString(),
             'monthly_rent_cents' => 85000,
             'deposit_cents' => 80000,
-            'status' => LeaseStatus::PendingSignature,
+            'status' => LeaseStatus::Draft,
+            'contract_pdf_disk' => null,
+            'contract_pdf_path' => null,
+            'signed_at' => null,
+            'signature_ip' => null,
+            'signature_name' => null,
         ];
     }
 
@@ -40,10 +45,24 @@ class LeaseFactory extends Factory
         });
     }
 
-    public function active(): static
+    public function sent(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => LeaseStatus::Active,
+            'status' => LeaseStatus::Sent,
+            'contract_pdf_disk' => 'local',
+            'contract_pdf_path' => 'leases/'.fake()->uuid().'/contract.pdf',
+        ]);
+    }
+
+    public function signed(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'status' => LeaseStatus::Signed,
+            'contract_pdf_disk' => 'local',
+            'contract_pdf_path' => 'leases/'.fake()->uuid().'/contract.pdf',
+            'signed_at' => now(),
+            'signature_ip' => '127.0.0.1',
+            'signature_name' => 'Maya Applicant',
         ]);
     }
 
@@ -51,6 +70,13 @@ class LeaseFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'status' => LeaseStatus::Ended,
+        ]);
+    }
+
+    public function void(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'status' => LeaseStatus::Void,
         ]);
     }
 }

@@ -23,6 +23,11 @@ class Lease extends Model
         'monthly_rent_cents',
         'deposit_cents',
         'status',
+        'contract_pdf_disk',
+        'contract_pdf_path',
+        'signed_at',
+        'signature_ip',
+        'signature_name',
     ];
 
     /**
@@ -36,6 +41,7 @@ class Lease extends Model
             'monthly_rent_cents' => 'integer',
             'deposit_cents' => 'integer',
             'status' => LeaseStatus::class,
+            'signed_at' => 'datetime',
         ];
     }
 
@@ -56,9 +62,21 @@ class Lease extends Model
 
     public function scopeOccupying(Builder $query): Builder
     {
-        return $query->whereIn('status', [
-            LeaseStatus::PendingSignature,
-            LeaseStatus::Active,
-        ]);
+        return $query->whereIn('status', LeaseStatus::occupying());
+    }
+
+    public function hasContractPdf(): bool
+    {
+        return filled($this->contract_pdf_path) && filled($this->contract_pdf_disk);
+    }
+
+    public function isAwaitingSignature(): bool
+    {
+        return $this->status === LeaseStatus::Sent && $this->hasContractPdf();
+    }
+
+    public function isSigned(): bool
+    {
+        return $this->status === LeaseStatus::Signed;
     }
 }

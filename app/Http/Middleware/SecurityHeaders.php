@@ -16,7 +16,10 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
+
+        if (! str_contains((string) $response->headers->get('Content-Type'), 'application/pdf')) {
+            $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
+        }
 
         if ($request->secure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
@@ -45,7 +48,7 @@ class SecurityHeaders
             "style-src {$styleSrc}",
             "font-src 'self' https://fonts.bunny.net data:",
             "script-src {$scriptSrc}",
-            'frame-src https://www.openstreetmap.org https://www.youtube.com',
+            'frame-src \'self\' https://www.openstreetmap.org https://www.youtube.com',
             "connect-src {$connectSrc}",
         ]);
     }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ApplicationDocumentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LeaseContractController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoomController;
@@ -22,6 +23,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('applications.withdraw');
     Route::get('/documents/{application_document}', [ApplicationDocumentController::class, 'show'])
         ->name('application-documents.show');
+    Route::get('/leases/{lease}/contract', [LeaseContractController::class, 'show'])
+        ->middleware('throttle:leases')
+        ->name('leases.contract');
 });
 
 Route::middleware('auth')->group(function () {

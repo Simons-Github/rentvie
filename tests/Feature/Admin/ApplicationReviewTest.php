@@ -7,6 +7,7 @@ use App\Filament\Resources\Applications\Pages\ViewApplication;
 use App\Models\Application;
 use App\Models\Lease;
 use App\Models\Room;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 it('lists applications for an admin', function () {
@@ -20,6 +21,8 @@ it('lists applications for an admin', function () {
 });
 
 it('accepts an application from filament and occupies the room', function () {
+    Storage::fake('local');
+
     $room = Room::factory()->published()->create();
     $winner = Application::factory()->for($room)->for(applicant(), 'user')->create();
     $loser = Application::factory()->for($room)->for(applicant(), 'user')->create();
@@ -32,7 +35,7 @@ it('accepts an application from filament and occupies the room', function () {
 
     expect($winner->fresh()->status)->toBe(ApplicationStatus::Accepted)
         ->and($loser->fresh()->status)->toBe(ApplicationStatus::Rejected)
-        ->and(Lease::query()->where('room_id', $room->id)->where('status', LeaseStatus::PendingSignature)->count())->toBe(1);
+        ->and(Lease::query()->where('room_id', $room->id)->where('status', LeaseStatus::Sent)->count())->toBe(1);
 });
 
 it('rejects an application from filament with a reason', function () {
