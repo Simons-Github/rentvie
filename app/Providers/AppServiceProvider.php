@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Payments\LeaseCheckoutGateway;
+use App\Payments\StripeLeaseCheckoutGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -13,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(LeaseCheckoutGateway::class, StripeLeaseCheckoutGateway::class);
     }
 
     public function boot(): void

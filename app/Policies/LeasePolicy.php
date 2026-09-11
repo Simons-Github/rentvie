@@ -40,4 +40,11 @@ class LeasePolicy
             && $lease->user_id === $user->id
             && $lease->status === LeaseStatus::Sent;
     }
+
+    public function checkout(User $user, Lease $lease): bool
+    {
+        return $user->hasRole(RoleName::Applicant)
+            && $lease->user_id === $user->id
+            && $lease->canStartCheckout();
+    }
 }

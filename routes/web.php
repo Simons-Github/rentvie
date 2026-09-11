@@ -3,6 +3,7 @@
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ApplicationDocumentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LeaseCheckoutController;
 use App\Http\Controllers\LeaseContractController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
@@ -26,6 +27,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/leases/{lease}/contract', [LeaseContractController::class, 'show'])
         ->middleware('throttle:leases')
         ->name('leases.contract');
+    Route::post('/leases/{lease}/checkout', [LeaseCheckoutController::class, 'store'])
+        ->middleware('throttle:leases')
+        ->name('leases.checkout');
 });
 
 Route::middleware('auth')->group(function () {
