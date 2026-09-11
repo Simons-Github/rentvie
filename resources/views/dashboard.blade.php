@@ -26,6 +26,9 @@
 
                     @if ($application->lease)
                         <livewire:lease-signature :lease="$application->lease" :key="'lease-'.$application->lease->id" />
+                        @if ($application->lease->hasBeenSigned())
+                            @include('leases.partials.payment', ['lease' => $application->lease])
+                        @endif
                     @endif
 
                     <div class="mt-4 flex flex-wrap gap-3 text-sm">

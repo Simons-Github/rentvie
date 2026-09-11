@@ -14,6 +14,14 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
+        if (request('checkout') === 'success' && ! session()->has('status')) {
+            session()->now('status', __('dashboard.payment.flash_submitted'));
+        }
+
+        if (request('checkout') === 'cancelled' && ! session()->has('status')) {
+            session()->now('status', __('dashboard.payment.flash_cancelled'));
+        }
+
         return view('dashboard', compact('applications'));
     }
 }

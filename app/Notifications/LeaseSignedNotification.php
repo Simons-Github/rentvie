@@ -38,7 +38,7 @@ class LeaseSignedNotification extends Notification
             ->subject('Your RentVie lease is signed')
             ->greeting('Hi '.$notifiable->name.',')
             ->line('You signed the tenancy agreement for '.$this->lease->room->title.'.')
-            ->line('You can download the contract from your dashboard. Deposit collection via Stripe is a later phase.')
+            ->line('You can download the contract from your dashboard. Next, pay the deposit and first month’s rent.')
             ->action('See your dashboard', url('/dashboard'));
     }
 }

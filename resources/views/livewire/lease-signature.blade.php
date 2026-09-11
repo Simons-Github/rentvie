@@ -3,7 +3,7 @@
 
     @if ($lease->isAwaitingSignature())
         <p class="mt-2 text-sm text-ink/70">{{ __('dashboard.lease.please_sign') }}</p>
-    @elseif ($lease->isSigned())
+    @elseif ($lease->hasBeenSigned())
         <p class="mt-2 text-sm text-pine">{{ __('dashboard.lease.completed') }}</p>
     @else
         <p class="mt-2 text-sm text-ink/70">{{ __('dashboard.lease.preparing') }}</p>
@@ -22,7 +22,7 @@
         </div>
     @endif
 
-    @if ($lease->isSigned())
+    @if ($lease->hasBeenSigned())
         <dl class="mt-4 space-y-1 text-sm text-ink/70">
             <div><dt class="inline font-semibold text-ink">{{ __('dashboard.lease.signed_as') }}</dt> <dd class="inline">{{ $lease->signature_name }}</dd></div>
             <div><dt class="inline font-semibold text-ink">{{ __('dashboard.lease.signed_at') }}</dt> <dd class="inline">{{ $lease->signed_at?->toDayDateTimeString() }}</dd></div>
