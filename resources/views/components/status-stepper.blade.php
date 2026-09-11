@@ -1,6 +1,15 @@
 @props(['application'])
 
 @php
+    use App\Enums\LeaseStatus;
+
+    $leaseStatus = $application->lease?->status;
+    $contractLabel = match ($leaseStatus) {
+        LeaseStatus::Sent => __('dashboard.stepper.please_sign'),
+        LeaseStatus::Signed => __('dashboard.stepper.contract_complete'),
+        default => __('dashboard.stepper.contract'),
+    };
+
     $steps = [
         [
             'label' => __('dashboard.stepper.request_sent'),
@@ -15,17 +24,17 @@
             'done' => $application->status->value === 'accepted',
         ],
         [
-            'label' => __('dashboard.stepper.contract_pending'),
-            'done' => in_array($application->lease?->status->value, ['pending_signature', 'active'], true),
+            'label' => $contractLabel,
+            'done' => in_array($leaseStatus, [LeaseStatus::Sent, LeaseStatus::Signed], true),
         ],
         [
             'label' => __('dashboard.stepper.move_in'),
-            'done' => $application->lease?->status->value === 'active',
+            'done' => $leaseStatus === LeaseStatus::Signed,
         ],
     ];
 @endphp
 
-<ol {{ $attributes->merge(['class' => 'grid grid-cols-2 gap-2 text-xs md:grid-cols-5']) }}>
+<ol {{ $attributes->merge(['class' => 'grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 md:grid-cols-5']) }}>
     @foreach ($steps as $step)
         <li class="{{ $step['done'] ? 'font-semibold text-pine' : 'text-ink/40' }}">{{ $step['label'] }}</li>
     @endforeach

@@ -24,6 +24,10 @@
 
                     <x-status-stepper class="mt-5" :application="$application" />
 
+                    @if ($application->lease)
+                        <livewire:lease-signature :lease="$application->lease" :key="'lease-'.$application->lease->id" />
+                    @endif
+
                     <div class="mt-4 flex flex-wrap gap-3 text-sm">
                         <a href="{{ route('rooms.show', $application->room) }}" class="text-brick hover:underline">{{ __('dashboard.view_room') }}</a>
                         @foreach ($application->documents as $document)
