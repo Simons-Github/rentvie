@@ -28,6 +28,8 @@ it('treats a published room without a lease as available', function () {
 });
 
 it('hides occupied rooms from the availableOn scope', function () {
+    Storage::fake('local');
+
     $room = Room::factory()->published()->create();
     $application = Application::factory()->for($room)->create();
 
@@ -47,6 +49,7 @@ it('allows two open applications for the same room', function () {
 
 it('accepts the first application and rejects competing ones', function () {
     Notification::fake();
+    Storage::fake('local');
 
     $room = Room::factory()->published()->create();
     $winner = Application::factory()->for($room)->for(applicant(), 'user')->create();
@@ -55,16 +58,21 @@ it('accepts the first application and rejects competing ones', function () {
 
     $lease = app(AcceptApplicationAction::class)->handle($winner, $reviewer);
 
-    expect($lease->status)->toBe(LeaseStatus::PendingSignature)
+    expect($lease->status)->toBe(LeaseStatus::Draft)
+        ->and($lease->fresh()->status)->toBe(LeaseStatus::Sent)
         ->and($winner->fresh()->status)->toBe(ApplicationStatus::Accepted)
         ->and($loser->fresh()->status)->toBe(ApplicationStatus::Rejected)
         ->and(Lease::query()->occupying()->where('room_id', $room->id)->count())->toBe(1);
+
+    Storage::disk('local')->assertExists($lease->fresh()->contract_pdf_path);
 
     Notification::assertSentTo($winner->user, ApplicationAcceptedNotification::class);
     Notification::assertSentTo($loser->user, ApplicationRejectedNotification::class);
 });
 
 it('rejects a second accept on the same room', function () {
+    Storage::fake('local');
+
     $room = Room::factory()->published()->create();
     $first = Application::factory()->for($room)->for(applicant(), 'user')->create();
     $second = Application::factory()->for($room)->for(applicant(), 'user')->create();
@@ -84,11 +92,11 @@ it('enforces the occupying lease unique constraint', function () {
     $second = Application::factory()->for($room)->for(applicant(), 'user')->accepted()->create();
 
     Lease::factory()->for($first)->for($room)->for($first->user)->create([
-        'status' => LeaseStatus::PendingSignature,
+        'status' => LeaseStatus::Draft,
     ]);
 
     expect(fn () => Lease::factory()->for($second)->for($room)->for($second->user)->create([
-        'status' => LeaseStatus::Active,
+        'status' => LeaseStatus::Signed,
     ]))->toThrow(QueryException::class);
 });
 
