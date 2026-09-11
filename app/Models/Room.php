@@ -82,10 +82,7 @@ class Room extends Model
 
     public function occupyingLease(): HasOne
     {
-        return $this->hasOne(Lease::class)->whereIn('status', [
-            LeaseStatus::PendingSignature,
-            LeaseStatus::Active,
-        ]);
+        return $this->hasOne(Lease::class)->whereIn('status', LeaseStatus::occupying());
     }
 
     public function scopePublished(Builder $query): Builder
