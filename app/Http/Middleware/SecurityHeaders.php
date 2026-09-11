@@ -16,15 +16,37 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        $response->headers->set(
-            'Content-Security-Policy',
-            "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net data:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; frame-src https://www.openstreetmap.org https://www.youtube.com; connect-src 'self'",
-        );
+        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
 
         if ($request->secure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
         return $response;
+    }
+
+    private function contentSecurityPolicy(): string
+    {
+        $styleSrc = "'self' 'unsafe-inline' https://fonts.bunny.net";
+        $scriptSrc = "'self' 'unsafe-inline' 'unsafe-eval'";
+        $connectSrc = "'self'";
+
+        if (app()->environment('local')) {
+            $viteHttp = 'http://127.0.0.1:5173 http://localhost:5173';
+            $viteWs = 'ws://127.0.0.1:5173 ws://localhost:5173';
+            $styleSrc .= " {$viteHttp}";
+            $scriptSrc .= " {$viteHttp}";
+            $connectSrc .= " {$viteHttp} {$viteWs}";
+        }
+
+        return implode('; ', [
+            "default-src 'self'",
+            "img-src 'self' data: https:",
+            "style-src {$styleSrc}",
+            "font-src 'self' https://fonts.bunny.net data:",
+            "script-src {$scriptSrc}",
+            'frame-src https://www.openstreetmap.org https://www.youtube.com',
+            "connect-src {$connectSrc}",
+        ]);
     }
 }
