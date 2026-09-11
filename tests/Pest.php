@@ -3,6 +3,7 @@
 use App\Enums\RoleName;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
+use App\Models\Lease;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,4 +47,13 @@ function storeDocument(Application $application, array $attributes = []): Applic
         'disk' => 'local',
         'original_name' => 'passport.pdf',
     ], $attributes));
+}
+
+function sentLeaseFor(User $user, array $attributes = []): Lease
+{
+    $application = Application::factory()->for($user, 'user')->accepted()->create();
+    $lease = Lease::factory()->for($application)->sent()->create($attributes);
+    Storage::disk($lease->contract_pdf_disk)->put($lease->contract_pdf_path, '%PDF-1.4 demo-contract');
+
+    return $lease->fresh();
 }
