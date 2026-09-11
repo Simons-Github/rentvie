@@ -13,6 +13,6 @@
         <h2 class="font-serif text-2xl leading-tight group-hover:text-brick">{{ $room->title }}</h2>
         <p class="text-sm text-ink/70">{{ $room->property->district->label() }} · {{ $room->property->street_address }}</p>
         <p class="mt-auto"><x-price-pill :amount="$room->monthlyRentFormatted()" /></p>
-        <p class="text-sm">Available from {{ $room->available_from->toFormattedDateString() }}</p>
+        <p class="text-sm">{{ __('catalog.available_from', ['date' => $room->available_from->toFormattedDateString()]) }}</p>
     </div>
 </a>

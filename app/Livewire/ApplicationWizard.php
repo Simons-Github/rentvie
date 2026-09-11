@@ -86,7 +86,7 @@ class ApplicationWizard extends Component
         $submitKey = 'applications:'.auth()->id();
         if (RateLimiter::tooManyAttempts($submitKey, 5)) {
             throw ValidationException::withMessages([
-                'motivation' => 'Please wait a minute before sending another application.',
+                'motivation' => __('application.rate_limited'),
             ]);
         }
         RateLimiter::hit($submitKey, 60);
@@ -106,7 +106,7 @@ class ApplicationWizard extends Component
             ],
         ]);
 
-        session()->flash('status', 'Application sent for '.$this->room->title.'.');
+        session()->flash('status', __('application.flash_sent', ['title' => $this->room->title]));
 
         $this->redirectRoute('dashboard');
     }
@@ -122,7 +122,7 @@ class ApplicationWizard extends Component
 
         if (RateLimiter::tooManyAttempts($key, 10)) {
             throw ValidationException::withMessages([
-                'passport' => 'Too many uploads. Please wait a minute and try again.',
+                'passport' => __('application.upload_rate_limited'),
             ]);
         }
 

@@ -10,10 +10,6 @@ enum DocumentType: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::PassportId => 'Passport or national ID',
-            self::StudentCertificate => 'Student certificate',
-            self::Other => 'Other',
-        };
+        return __('application.document_types.'.$this->value);
     }
 }
