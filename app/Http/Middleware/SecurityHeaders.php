@@ -45,7 +45,7 @@ class SecurityHeaders
             "style-src {$styleSrc}",
             "font-src 'self' https://fonts.bunny.net data:",
             "script-src {$scriptSrc}",
-            'frame-src https://www.openstreetmap.org https://www.youtube.com',
+            'frame-src \'self\' https://www.openstreetmap.org https://www.youtube.com',
             "connect-src {$connectSrc}",
         ]);
     }
