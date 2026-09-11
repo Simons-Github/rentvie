@@ -133,6 +133,25 @@ it('shows a generic error when sending the application fails unexpectedly', func
     expect(Application::query()->count())->toBe(0);
 });
 
+it('shows german upload errors without mixing in english copy', function () {
+    Storage::fake('local');
+    app()->setLocale('de');
+
+    $room = Room::factory()->published()->create();
+
+    Livewire::actingAs(applicant())
+        ->test(ApplicationWizard::class, ['room' => $room])
+        ->call('_uploadErrored', 'student_certificate', json_encode([
+            'message' => 'The files.0 failed to upload.',
+            'errors' => ['files.0' => ['The files.0 failed to upload.']],
+        ]), false)
+        ->assertHasErrors(['student_certificate'])
+        ->assertSee(__('application.errors.heading'))
+        ->assertSee(__('application.validation.document_upload_failed'))
+        ->assertDontSee('The student_certificate failed to upload.')
+        ->assertDontSee('failed to upload');
+});
+
 it('rejects unsupported document uploads', function () {
     Storage::fake('local');
 

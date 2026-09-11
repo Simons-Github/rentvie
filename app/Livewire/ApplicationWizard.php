@@ -79,6 +79,19 @@ class ApplicationWizard extends Component
         $this->hitUploadLimiter();
     }
 
+    public function _uploadErrored($name, $errorsInJson, $isMultiple): void
+    {
+        $this->dispatch('upload:errored', name: $name)->self();
+
+        $field = in_array($name, ['passport', 'student_certificate'], true)
+            ? $name
+            : 'form';
+
+        throw ValidationException::withMessages([
+            $field => $this->uploadErrorMessage($errorsInJson),
+        ]);
+    }
+
     public function submit(SubmitApplicationAction $action): void
     {
         $this->validate();
@@ -179,6 +192,21 @@ class ApplicationWizard extends Component
     public function render(): View
     {
         return view('livewire.application-wizard');
+    }
+
+    private function uploadErrorMessage(mixed $errorsInJson): string
+    {
+        $payload = is_string($errorsInJson) ? strtolower($errorsInJson) : '';
+
+        if (str_contains($payload, '"max"') || str_contains($payload, 'kilobyte')) {
+            return __('application.validation.document_max');
+        }
+
+        if (str_contains($payload, 'mimes') || str_contains($payload, 'mimetypes')) {
+            return __('application.validation.document_mimes');
+        }
+
+        return __('application.validation.document_upload_failed');
     }
 
     private function hitUploadLimiter(): void
