@@ -64,6 +64,21 @@ it('lets the tenant and an admin download the contract pdf', function () {
         ->assertOk();
 });
 
+it('omits CSP on inline lease pdfs so the browser viewer can render in the dashboard iframe', function () {
+    Storage::fake('local');
+
+    $tenant = applicant();
+    $lease = sentLeaseFor($tenant);
+
+    $response = $this->actingAs($tenant)
+        ->get(route('leases.contract', $lease))
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf')
+        ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+
+    expect($response->headers->get('Content-Security-Policy'))->toBeNull();
+});
+
 it('forbids another applicant from downloading a lease pdf', function () {
     Storage::fake('local');
 
