@@ -1,7 +1,4 @@
 import './bootstrap';
 
-import Alpine from 'alpinejs';
-
-window.Alpine = Alpine;
-
-Alpine.start();
+// Alpine is bundled with Livewire. Starting a second copy here breaks wire:click
+// and file uploads on the application wizard.
