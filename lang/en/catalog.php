@@ -76,15 +76,15 @@ return [
         ],
         [
             'question' => 'How large is the deposit?',
-            'answer' => 'Demo listings use an €800 deposit. In a later phase this would be collected online; in the MVP it is shown for transparency only.',
+            'answer' => 'Demo listings typically use an €800 deposit. After you sign the lease, Stripe Checkout (test mode) collects the deposit plus the first month’s rent in one payment. The stay becomes active only after that payment is confirmed.',
         ],
         [
             'question' => 'What is the notice period?',
-            'answer' => 'MVP stays are 3–12 months. A later contract phase will confirm the exact Kündigungsfrist in a bilingual lease.',
+            'answer' => 'Demo stays are 3–12 months. The bilingual lease uses a simplified one-calendar-month notice to month-end; it is demo copy, not legal advice.',
         ],
         [
             'question' => 'Is RentVie a real rental company?',
-            'answer' => 'No. RentVie is an independent portfolio project inspired by real coliving booking platforms in Vienna. It has no connection to existing companies or brands and does not take real bookings or payments.',
+            'answer' => 'No. RentVie is an independent portfolio project inspired by real coliving booking platforms in Vienna. It has no connection to existing companies or brands. Bookings are demo-only; Stripe runs in test mode and must not use live keys or real customer data.',
         ],
     ],
     'testimonials' => [

@@ -37,7 +37,7 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 
 - [ ] Maya cannot open `/admin` (403). Guest is sent to `/admin/login`.
 - [ ] Admin login uses pine/brick, not Filament default blue/violet.
-- [ ] Open two applications on one room (Maya + Jonas). **Accept** one: a lease `pending_signature` appears, the other application is declined, the room drops off `/`.
+- [ ] Open two applications on one room (Maya + Jonas). **Accept** one: a lease `draft` is created and then becomes `sent` with a PDF; the other application is declined; the room drops off `/`.
 - [ ] Accepting the second application shows an occupied error; there is still **one** lease.
 - [ ] Decline with a reason stores the reason and emails stay queued (check `storage/logs/laravel.log` if mail is `log`).
 - [ ] Opening a submitted application moves it to **In review**.
@@ -47,3 +47,13 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 - [ ] No unescaped user motivation HTML on dashboard or admin view.
 - [ ] Security headers present (`X-Frame-Options`, `nosniff`) on `/`.
 - [ ] After accept, the public grid no longer lists that room without a refresh workaround (hard refresh is fine).
+
+## 7. Lease signature and Stripe test payment
+
+- [ ] Maya’s dashboard shows **Contract** / **Please sign** with the PDF iframe after accept.
+- [ ] Signing with a mismatched name is rejected; signing with the account name moves the lease to `signed` and shows **Payment**.
+- [ ] **Pay deposit and first month** redirects to Stripe Checkout (test mode). Card `4242 4242 4242 4242`.
+- [ ] `stripe listen --forward-to localhost:8000/stripe/webhook` is running; after success the lease is `active` and the stepper shows payment complete / move-in confirmed.
+- [ ] Cancel or expire checkout: status stays `payment_pending`; **Retry payment** still works.
+- [ ] Jonas cannot open Maya’s checkout (403). Admin Filament lease table shows Payment pending / Paid badges.
+- [ ] Redis/Horizon is not required; `QUEUE_CONNECTION=database` is enough.
