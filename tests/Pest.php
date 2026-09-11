@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\LeaseStatus;
 use App\Enums\RoleName;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
@@ -8,6 +9,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -56,4 +58,49 @@ function sentLeaseFor(User $user, array $attributes = []): Lease
     Storage::disk($lease->contract_pdf_disk)->put($lease->contract_pdf_path, '%PDF-1.4 demo-contract');
 
     return $lease->fresh();
+}
+
+function signedLeaseFor(User $user, array $attributes = []): Lease
+{
+    $lease = sentLeaseFor($user, $attributes);
+
+    $lease->update([
+        'status' => LeaseStatus::Signed,
+        'signed_at' => now(),
+        'signature_ip' => '127.0.0.1',
+        'signature_name' => $user->name,
+    ]);
+
+    return $lease->fresh();
+}
+
+function stripeWebhook(
+    string $type,
+    array $object,
+    bool $validSignature = true,
+    bool $includeSignature = true,
+): TestResponse {
+    $payload = json_encode([
+        'id' => 'evt_test_'.fake()->uuid(),
+        'object' => 'event',
+        'type' => $type,
+        'data' => ['object' => $object],
+    ], JSON_THROW_ON_ERROR);
+
+    $headers = [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_ACCEPT' => 'application/json',
+    ];
+
+    if ($includeSignature) {
+        $timestamp = time();
+        $secret = (string) config('cashier.webhook.secret');
+        $signature = $validSignature
+            ? hash_hmac('sha256', $timestamp.'.'.$payload, $secret)
+            : 'invalid';
+
+        $headers['HTTP_STRIPE_SIGNATURE'] = "t={$timestamp},v1={$signature}";
+    }
+
+    return test()->call('POST', '/stripe/webhook', [], [], [], $headers, $payload);
 }
