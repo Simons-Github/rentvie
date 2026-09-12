@@ -27,6 +27,7 @@ class Application extends Model
         'reviewed_at',
         'reviewed_by',
         'rejection_reason',
+        'review_reminder_sent_at',
     ];
 
     /**
@@ -39,6 +40,7 @@ class Application extends Model
             'desired_duration_months' => 'integer',
             'status' => ApplicationStatus::class,
             'reviewed_at' => 'datetime',
+            'review_reminder_sent_at' => 'datetime',
         ];
     }
 
@@ -73,6 +75,14 @@ class Application extends Model
             ApplicationStatus::Submitted,
             ApplicationStatus::UnderReview,
         ]);
+    }
+
+    public function scopeDueForReviewReminder(Builder $query, int $hours): Builder
+    {
+        return $query
+            ->open()
+            ->whereNull('review_reminder_sent_at')
+            ->where('created_at', '<=', now()->subHours($hours));
     }
 
     public function proposedEndsOn(): Carbon

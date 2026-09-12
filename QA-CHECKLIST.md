@@ -47,3 +47,9 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 - [ ] No unescaped user motivation HTML on dashboard or admin view.
 - [ ] Security headers present (`X-Frame-Options`, `nosniff`) on `/`.
 - [ ] After accept, the public grid no longer lists that room without a refresh workaround (hard refresh is fine).
+
+## 7. Follow-up emails
+
+- [ ] With `QUEUE_CONNECTION=sync` (or a running `queue:work`), backdate an open application’s `created_at` by 49 hours and run `php artisan follow-ups:send`. `storage/logs/laravel.log` contains the review reminder; `review_reminder_sent_at` is set.
+- [ ] A second run does not send another copy of that reminder.
+- [ ] A sent, unsigned lease with `updated_at` 25 hours back gets a signature reminder. A signed lease does not.
