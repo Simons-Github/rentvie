@@ -77,11 +77,11 @@ Tests cover sequential double-accept, the unique constraint, and a two-connectio
 
 - Application files live on the private `local` disk (`storage/app/private`). There is no public URL. Download goes through `application-documents.show` after the policy check.
 - Uploads are limited to PDF/JPG/PNG, 5 MB, and at most three files. MIME type is taken from file content, not the extension alone.
-- Login, register, apply, withdraw, and upload routes are rate-limited. Security headers (CSP, X-Frame-Options, nosniff) are applied globally.
+- Login, register, apply, withdraw, upload, and community RSVP routes are rate-limited. Security headers (CSP, X-Frame-Options, nosniff) are applied globally.
 - PII kept in the demo: name, email, move-in date, motivation, ID and student certificate. Treat it as disposable; wipe with `php artisan migrate:fresh --seed`.
 
 Suggested CI: `php artisan test` against MySQL, plus `composer audit` and `npm audit`.
 
 ## Phase 2 (not built)
 
-E-signature, Stripe, community, blog, i18n, Redis/Horizon. `leases.status` and `rooms.video_tour_url` are the intentional seams.
+Stripe, blog, Redis/Horizon. E-signature, en/de UI locale switching, and the house community calendar (`/community`) are in place. `rooms.video_tour_url` remains an intentional seam.

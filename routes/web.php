@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ApplicationDocumentController;
+use App\Http\Controllers\CommunityController;
+use App\Http\Controllers\CommunityEventRsvpController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeaseContractController;
 use App\Http\Controllers\LocaleController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\RoomController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('home'))->name('home');
+Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
 Route::get('/lang/{locale}', LocaleController::class)->name('locale.switch');
 Route::get('/rooms/{room:slug}', [RoomController::class, 'show'])->name('rooms.show');
 
@@ -26,6 +29,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/leases/{lease}/contract', [LeaseContractController::class, 'show'])
         ->middleware('throttle:leases')
         ->name('leases.contract');
+    Route::post('/community/events/{community_event}/rsvp', [CommunityEventRsvpController::class, 'store'])
+        ->middleware('throttle:community')
+        ->name('community.rsvp.store');
+    Route::delete('/community/events/{community_event}/rsvp', [CommunityEventRsvpController::class, 'destroy'])
+        ->middleware('throttle:community')
+        ->name('community.rsvp.destroy');
 });
 
 Route::middleware('auth')->group(function () {

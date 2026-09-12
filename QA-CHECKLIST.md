@@ -47,3 +47,12 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 - [ ] No unescaped user motivation HTML on dashboard or admin view.
 - [ ] Security headers present (`X-Frame-Options`, `nosniff`) on `/`.
 - [ ] After accept, the public grid no longer lists that room without a refresh workaround (hard refresh is fine).
+
+## 7. Community calendar `/community`
+
+- [ ] Header and footer expose **Community**. Homepage teaser links to the calendar.
+- [ ] At **375px**: event rows stack (date, copy, RSVP); header links wrap.
+- [ ] Published upcoming events appear; unpublished drafts do not; a past event can sit in the history list.
+- [ ] Guest sees **Log in to RSVP**. After login as Maya, **I am in** stores an RSVP and **Cancel RSVP** removes it.
+- [ ] A **Residents only** event shows the gate for Maya until her lease is **signed**; Jonas cannot cancel Maya’s RSVP.
+- [ ] Admin Filament **Community → Community events** can create/edit a published event; Maya cannot open `/admin/community-events`.

@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             DistrictSeeder::class,
             DemoListingSeeder::class,
+            CommunityEventSeeder::class,
         ]);
     }
 }

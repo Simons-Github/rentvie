@@ -16,6 +16,16 @@
         @endforeach
     </section>
 
+    <section class="border-y border-ink/10 bg-white">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-4 py-8">
+            <div class="max-w-2xl">
+                <h2 class="font-serif text-2xl">{{ __('community.home_teaser_heading') }}</h2>
+                <p class="mt-2 text-ink/70">{{ __('community.home_teaser_copy') }}</p>
+            </div>
+            <a href="{{ route('community.index') }}" class="font-medium text-brick hover:underline">{{ __('community.home_teaser_cta') }}</a>
+        </div>
+    </section>
+
     <livewire:room-index />
 
     @php

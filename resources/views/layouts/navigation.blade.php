@@ -15,6 +15,9 @@
                     <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
                         {{ __('nav.rooms') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('community.index')" :active="request()->routeIs('community.*')">
+                        {{ __('nav.community') }}
+                    </x-nav-link>
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('nav.dashboard') }}
                     </x-nav-link>
@@ -73,6 +76,9 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">
                 {{ __('nav.rooms') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('community.index')" :active="request()->routeIs('community.*')">
+                {{ __('nav.community') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('nav.dashboard') }}
