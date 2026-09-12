@@ -52,8 +52,15 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 
 - [ ] Maya’s dashboard shows **Contract** / **Please sign** with the PDF iframe after accept.
 - [ ] Signing with a mismatched name is rejected; signing with the account name moves the lease to `signed` and shows **Payment**.
-- [ ] **Pay deposit and first month** redirects to Stripe Checkout (test mode). Card `4242 4242 4242 4242`.
+- [ ] Without Stripe keys, **Pay deposit and first month** opens the local demo checkout. Confirming it marks the lease `active` without charging a card.
+- [ ] With test keys, the same button redirects to Stripe Checkout. Card `4242 4242 4242 4242`.
 - [ ] `stripe listen --forward-to localhost:8000/stripe/webhook` is running; after success the lease is `active` and the stepper shows payment complete / move-in confirmed.
 - [ ] Cancel or expire checkout: status stays `payment_pending`; **Retry payment** still works.
 - [ ] Jonas cannot open Maya’s checkout (403). Admin Filament lease table shows Payment pending / Paid badges.
 - [ ] Redis/Horizon is not required; `QUEUE_CONNECTION=database` is enough.
+
+## 8. Follow-up emails
+
+- [ ] With `QUEUE_CONNECTION=sync` (or a running `queue:work`), backdate an open application’s `created_at` by 49 hours and run `php artisan follow-ups:send`. `storage/logs/laravel.log` contains the review reminder; `review_reminder_sent_at` is set.
+- [ ] A second run does not send another copy of that reminder.
+- [ ] A sent, unsigned lease with `updated_at` 25 hours back gets a signature reminder. A signed lease does not.

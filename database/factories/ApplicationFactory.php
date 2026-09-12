@@ -51,4 +51,11 @@ class ApplicationFactory extends Factory
             'rejection_reason' => 'Another applicant was selected.',
         ]);
     }
+
+    public function withdrawn(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'status' => ApplicationStatus::Withdrawn,
+        ]);
+    }
 }

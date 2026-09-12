@@ -52,6 +52,8 @@ stripe listen --forward-to localhost:8000/stripe/webhook
 
 Tests mock Stripe and use dummy keys in `phpunit.xml`. They never call the live network.
 
+Follow-up reminders (stale applications after 48h, unsigned leases after 24h) run on the scheduler. Locally use `php artisan schedule:work`, or send a one-off batch with `php artisan follow-ups:send`. In production, cron `* * * * * php artisan schedule:run`.
+
 ## Demo accounts — local development only
 
 > **Do not ship these credentials.**  
@@ -101,4 +103,4 @@ Suggested CI: `php artisan test` against MySQL, plus `composer audit` and `npm a
 
 ## Phase 2 (not built)
 
-Community, blog, Redis/Horizon. E-signature, Stripe test checkout, and en/de UI locale switching are in place. `rooms.video_tour_url` remains an intentional seam.
+Community, blog, Redis/Horizon. E-signature, Stripe test checkout, en/de UI locale switching, and automated follow-up emails (`php artisan follow-ups:send`) are in place. `rooms.video_tour_url` remains an intentional seam.

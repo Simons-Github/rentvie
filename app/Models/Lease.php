@@ -28,6 +28,7 @@ class Lease extends Model
         'signed_at',
         'signature_ip',
         'signature_name',
+        'signature_reminder_sent_at',
         'stripe_checkout_session_id',
         'deposit_amount',
         'first_month_rent_amount',
@@ -46,6 +47,7 @@ class Lease extends Model
             'deposit_cents' => 'integer',
             'status' => LeaseStatus::class,
             'signed_at' => 'datetime',
+            'signature_reminder_sent_at' => 'datetime',
             'deposit_amount' => 'integer',
             'first_month_rent_amount' => 'integer',
             'paid_at' => 'datetime',
@@ -70,6 +72,16 @@ class Lease extends Model
     public function scopeOccupying(Builder $query): Builder
     {
         return $query->whereIn('status', LeaseStatus::occupying());
+    }
+
+    public function scopeDueForSignatureReminder(Builder $query, int $hours): Builder
+    {
+        return $query
+            ->where('status', LeaseStatus::Sent)
+            ->whereNotNull('contract_pdf_path')
+            ->whereNotNull('contract_pdf_disk')
+            ->whereNull('signature_reminder_sent_at')
+            ->where('updated_at', '<=', now()->subHours($hours));
     }
 
     public function hasContractPdf(): bool
