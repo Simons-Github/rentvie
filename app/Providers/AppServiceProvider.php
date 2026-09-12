@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Listeners\HandleStripeWebhook;
 use App\Payments\LeaseCheckoutGateway;
 use App\Payments\StripeLeaseCheckoutGateway;
+use App\Services\Catalog\RoomGridCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -24,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading($this->app->environment('testing'));
+
+        RoomGridCache::observeInventory();
 
         Event::listen(WebhookReceived::class, HandleStripeWebhook::class);
 

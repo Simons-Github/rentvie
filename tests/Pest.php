@@ -8,18 +8,25 @@ use App\Models\Lease;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->beforeEach(fn () => $this->seed(RoleSeeder::class))
+    ->beforeEach(function (): void {
+        Cache::flush();
+        $this->seed(RoleSeeder::class);
+    })
     ->in('Feature');
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->beforeEach(fn () => $this->seed(RoleSeeder::class))
+    ->beforeEach(function (): void {
+        Cache::flush();
+        $this->seed(RoleSeeder::class);
+    })
     ->in('Unit');
 
 function applicant(array $attributes = []): User

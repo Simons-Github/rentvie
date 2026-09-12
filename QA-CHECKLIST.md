@@ -46,7 +46,7 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 
 - [ ] No unescaped user motivation HTML on dashboard or admin view.
 - [ ] Security headers present (`X-Frame-Options`, `nosniff`) on `/`.
-- [ ] After accept, the public grid no longer lists that room without a refresh workaround (hard refresh is fine).
+- [ ] After accept, a new load of `/` no longer lists that room (the grid cache is invalidated; a hard refresh is enough).
 
 ## 7. Lease signature and Stripe test payment
 
@@ -57,7 +57,7 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 - [ ] `stripe listen --forward-to localhost:8000/stripe/webhook` is running; after success the lease is `active` and the stepper shows payment complete / move-in confirmed.
 - [ ] Cancel or expire checkout: status stays `payment_pending`; **Retry payment** still works.
 - [ ] Jonas cannot open Maya’s checkout (403). Admin Filament lease table shows Payment pending / Paid badges.
-- [ ] Redis/Horizon is not required; `QUEUE_CONNECTION=database` is enough.
+- [ ] Horizon is not required; `QUEUE_CONNECTION=database` is enough. Redis is optional for the room grid (`CACHE_STORE=redis`); `database` still serves the same cache keys.
 
 ## 8. Follow-up emails
 
