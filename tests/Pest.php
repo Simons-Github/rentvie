@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\LeaseStatus;
 use App\Enums\RoleName;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
@@ -54,6 +55,20 @@ function sentLeaseFor(User $user, array $attributes = []): Lease
     $application = Application::factory()->for($user, 'user')->accepted()->create();
     $lease = Lease::factory()->for($application)->sent()->create($attributes);
     Storage::disk($lease->contract_pdf_disk)->put($lease->contract_pdf_path, '%PDF-1.4 demo-contract');
+
+    return $lease->fresh();
+}
+
+function signedLeaseFor(User $user, array $attributes = []): Lease
+{
+    $lease = sentLeaseFor($user, $attributes);
+
+    $lease->update([
+        'status' => LeaseStatus::Signed,
+        'signed_at' => now(),
+        'signature_ip' => '127.0.0.1',
+        'signature_name' => $user->name,
+    ]);
 
     return $lease->fresh();
 }
