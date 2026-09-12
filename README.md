@@ -15,7 +15,7 @@ This is **demo software**. It does not take live bookings or live Stripe charges
 - Pest 3 against a **MySQL** test database (SQLite is the wrong tool here)
 - Laravel Cashier (Stripe Checkout, **test mode only**) for deposit + first month rent
 - Cache: Redis for the public room grid (`CACHE_STORE=redis`); `database` still works without Redis
-- Queue driver: `database` (Horizon is still later)
+- Queues: Redis + Laravel Horizon (`QUEUE_CONNECTION=redis`); `database` plus `queue:work` still works without Redis
 
 ## Setup
 
@@ -35,9 +35,11 @@ npm run build
 php artisan serve
 ```
 
-Local mail goes to the `log` driver. Run `php artisan queue:work` if you want queued emails written out of process; tests use `QUEUE_CONNECTION=sync`.
+Local mail goes to the `log` driver. With Redis running, set `QUEUE_CONNECTION=redis` and run `php artisan horizon` (or `composer run dev`) so lease PDFs and queued mail leave the request. Without Redis, `QUEUE_CONNECTION=database` and `php artisan queue:work` still work. Tests use `QUEUE_CONNECTION=sync`.
 
 The homepage room grid is cached per filter set. Point `CACHE_STORE` at Redis when it is available (Herd/Docker/`redis-server`). Publishing, unpublishing, or occupying a room bumps the cache version so the next request is fresh. Tests use the in-memory `array` store.
+
+The Horizon dashboard is at `/horizon` and is limited to the `admin` role in every environment, including local.
 
 ## Stripe test mode (optional, local)
 
@@ -106,4 +108,4 @@ Suggested CI: `php artisan test` against MySQL, plus `composer audit` and `npm a
 
 ## Phase 2 (not built)
 
-Blog and Horizon. E-signature, Stripe test checkout, the house community calendar (`/community`), en/de UI locale switching, automated follow-up emails (`php artisan follow-ups:send`), and Redis caching for the public room grid are in place. `rooms.video_tour_url` remains an intentional seam.
+Blog. E-signature, Stripe test checkout, the house community calendar (`/community`), en/de UI locale switching, automated follow-up emails (`php artisan follow-ups:send`), Redis caching for the public room grid, and Laravel Horizon (`/horizon`, Redis queues) are in place. `rooms.video_tour_url` remains an intentional seam.
