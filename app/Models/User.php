@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LeaseStatus;
 use App\Enums\RoleName;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -63,5 +64,15 @@ class User extends Authenticatable implements FilamentUser
     public function isApplicant(): bool
     {
         return $this->hasRole(RoleName::Applicant);
+    }
+
+    public function isResident(): bool
+    {
+        $statuses = array_values(array_filter(
+            LeaseStatus::occupying(),
+            fn (LeaseStatus $status): bool => ! in_array($status, [LeaseStatus::Draft, LeaseStatus::Sent], true),
+        ));
+
+        return $this->leases()->whereIn('status', $statuses)->exists();
     }
 }

@@ -64,3 +64,12 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 - [ ] With `QUEUE_CONNECTION=sync` (or a running `queue:work`), backdate an open application’s `created_at` by 49 hours and run `php artisan follow-ups:send`. `storage/logs/laravel.log` contains the review reminder; `review_reminder_sent_at` is set.
 - [ ] A second run does not send another copy of that reminder.
 - [ ] A sent, unsigned lease with `updated_at` 25 hours back gets a signature reminder. A signed lease does not.
+
+## 9. Community calendar `/community`
+
+- [ ] Header and footer expose **Community**. Homepage teaser links to the calendar.
+- [ ] At **375px**: event rows stack (date, copy, RSVP); header links wrap.
+- [ ] Published upcoming events appear; unpublished drafts do not; a past event can sit in the history list.
+- [ ] Guest sees **Log in to RSVP**. After login as Maya, **I am in** stores an RSVP and **Cancel RSVP** removes it.
+- [ ] A **Residents only** event shows the gate for Maya until her lease is **signed**; Jonas cannot cancel Maya’s RSVP.
+- [ ] Admin Filament **Community → Community events** can create/edit a published event; Maya cannot open `/admin/community-events`.

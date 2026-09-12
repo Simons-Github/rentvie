@@ -1,0 +1,50 @@
+<?php
+
+return [
+    'meta_title' => 'Haus-Community und Events in Wien',
+    'meta_description' => 'Internationale Mitbewohner, Gemeinschaftsküchen und House-Events in Wien: Grill, Pokerabend und Freitagsbier. Demo-Kalender für das RentVie-Portfolio.',
+    'hero_eyebrow' => 'Leben im Haus',
+    'hero_heading' => 'Lern deine Mitbewohner kennen, bevor der Koffer leer ist.',
+    'hero_lead' => 'Die Zimmer sind möbliert. Die Woche muss es nicht sein. Gemeinschaftsküchen, Hofgrills und ein kleiner Kalender für Leute, die letzten Monat noch woanders gewohnt haben.',
+    'beats' => [
+        [
+            'label' => 'Gemeinschaftsküchen',
+            'copy' => 'Die meisten Inserate sind WGs. Du kochst neben Leuten, die auch einen Meldezettel und einen englischen Vertrag gebraucht haben.',
+        ],
+        [
+            'label' => 'House-Events',
+            'copy' => 'Grill, Poker, Freitagsbier. Manche Abende sind offen; ein paar nur für Bewohnerinnen und Bewohner nach der Unterschrift.',
+        ],
+        [
+            'label' => 'Die Stadt, gemeinsam',
+            'copy' => 'Niemand erwartet, dass du die Bezirke am ersten Tag kennst. Das Haus ist die erste Karte.',
+        ],
+    ],
+    'upcoming_heading' => 'Demnächst in den Häusern',
+    'upcoming_lead' => 'Demo-Events für diesen Portfolio-Rebuild. Eine Zusage wird nur lokal gespeichert — kein echtes Ticket.',
+    'past_heading' => 'Zuletzt in den Häusern',
+    'empty' => 'Gerade sind keine kommenden House-Events veröffentlicht.',
+    'residents_only' => 'Nur für Bewohnerinnen und Bewohner',
+    'residents_gate' => 'Unterschreibe deinen Vertrag, um mitzumachen.',
+    'spots' => ':going / :capacity Zusagen',
+    'full' => 'Voll',
+    'rsvp' => 'Ich bin dabei',
+    'rsvp_login' => 'Zum Zusagen anmelden',
+    'cancel_rsvp' => 'Zusage zurücknehmen',
+    'rsvp_confirmed' => 'Du stehst auf der Liste für dieses House-Event.',
+    'rsvp_cancelled' => 'Deine Zusage wurde entfernt.',
+    'rsvp_full' => 'Dieses Event ist schon voll.',
+    'rsvp_unavailable' => 'Für dieses Event kannst du dich gerade nicht anmelden.',
+    'cta_copy' => 'Du suchst noch ein Zimmer?',
+    'cta_rooms' => 'Verfügbare Zimmer ansehen',
+    'kinds' => [
+        'barbecue' => 'Grillen',
+        'poker' => 'Pokerabend',
+        'beer' => 'Bierabend',
+        'brunch' => 'Brunch',
+        'other' => 'House-Event',
+    ],
+    'home_teaser_heading' => 'House-Events in diesem Monat',
+    'home_teaser_copy' => 'Grill im Hof, Poker in der Küche, Freitagsbier. Ein kleiner Kalender für Leute, die gerade eingezogen sind.',
+    'home_teaser_cta' => 'Zum Community-Kalender',
+];
