@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Leases;
 
-use App\Filament\Resources\Leases\Pages\CreateLease;
-use App\Filament\Resources\Leases\Pages\EditLease;
 use App\Filament\Resources\Leases\Pages\ListLeases;
 use App\Filament\Resources\Leases\Pages\ViewLease;
 use App\Filament\Resources\Leases\Schemas\LeaseForm;
@@ -16,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class LeaseResource extends Resource
 {
@@ -28,6 +27,11 @@ class LeaseResource extends Resource
     protected static ?int $navigationSort = 2;
 
     public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canEdit(Model $record): bool
     {
         return false;
     }
@@ -63,9 +67,7 @@ class LeaseResource extends Resource
     {
         return [
             'index' => ListLeases::route('/'),
-            'create' => CreateLease::route('/create'),
             'view' => ViewLease::route('/{record}'),
-            'edit' => EditLease::route('/{record}/edit'),
         ];
     }
 }

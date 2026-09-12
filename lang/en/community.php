@@ -1,31 +1,30 @@
 <?php
 
 return [
-    'meta_title' => 'House community and events in Vienna',
-    'meta_description' => 'International housemates, shared kitchens, and house events in Vienna: barbecue, poker night, and Friday beers. Demo calendar for the RentVie portfolio.',
-    'hero_eyebrow' => 'House life',
-    'hero_heading' => 'Meet your housemates before you unpack.',
-    'hero_lead' => 'The rooms are furnished. The week is not empty. Shared kitchens, courtyard barbecues, and a small calendar of house events for people who arrived last month from somewhere else.',
+    'meta_title' => 'House community in Vienna',
+    'meta_description' => 'Arrive to housemates who just moved in too. Shared kitchens and a small house calendar in Vienna.',
+    'hero_heading' => 'Arrive to a house, not an empty week.',
+    'hero_lead' => 'The room is furnished. The people in the kitchen got here last month from somewhere else. That is the point of RentVie: a first home, not a silent corridor.',
     'beats' => [
         [
-            'label' => 'Shared kitchens',
-            'copy' => 'Most listings are WGs. You cook next to people who also needed a Meldezettel and an English lease.',
+            'label' => 'People who just arrived',
+            'copy' => 'Most rooms sit in shared apartments. You cook next to people who also needed an English contract and a registration confirmation.',
         ],
         [
-            'label' => 'House events',
-            'copy' => 'Barbecue, poker, Friday beers. Some nights are open; a few are for residents after they sign.',
+            'label' => 'A kitchen, not a schedule',
+            'copy' => 'House nights happen — grill, cards, a Friday drink. They are how the house says hello, not a programme.',
         ],
         [
             'label' => 'The city, together',
-            'copy' => 'Nobody expects you to know the Bezirke on day one. The house is a first map.',
+            'copy' => 'Nobody expects you to know the districts on day one. The house is a first map.',
         ],
     ],
     'upcoming_heading' => 'Upcoming in the houses',
-    'upcoming_lead' => 'Demo events for this portfolio rebuild. RSVP is stored locally; it is not a real ticket.',
+    'upcoming_lead' => 'A small calendar for people who just got the keys. RSVP is stored locally; it is not a ticket.',
     'past_heading' => 'Recently in the houses',
     'empty' => 'No upcoming house events are published right now.',
     'residents_only' => 'Residents only',
-    'residents_gate' => 'Sign your lease to join this one.',
+    'residents_gate' => 'Sign your contract to join this one.',
     'spots' => ':going / :capacity going',
     'full' => 'Full',
     'rsvp' => 'I am in',
@@ -36,7 +35,7 @@ return [
     'rsvp_full' => 'This event is already full.',
     'rsvp_unavailable' => 'This event cannot be reserved right now.',
     'cta_copy' => 'Still looking for a room?',
-    'cta_rooms' => 'Browse available rooms',
+    'cta_rooms' => 'Find a room',
     'kinds' => [
         'barbecue' => 'Barbecue',
         'poker' => 'Poker night',
@@ -44,7 +43,7 @@ return [
         'brunch' => 'Brunch',
         'other' => 'House event',
     ],
-    'home_teaser_heading' => 'House events this month',
-    'home_teaser_copy' => 'Barbecue in the courtyard, kitchen poker, Friday beers. A small calendar for people who just moved in.',
-    'home_teaser_cta' => 'See the community calendar',
+    'home_teaser_heading' => 'Meet people who just moved in too',
+    'home_teaser_copy' => 'Shared kitchens and a small house calendar. Arrive to faces, not an empty week.',
+    'home_teaser_cta' => 'See house life',
 ];

@@ -1,9 +1,9 @@
 <?php
 
 return [
-    'page_title' => 'Apply — :title',
+    'page_title' => 'Apply to move in — :title',
     'back_to_room' => 'Back to room',
-    'heading' => 'Apply for :title',
+    'heading' => 'Apply to move in to :title',
     'rent_meta' => ':rent all-inclusive · :district',
     'steps' => [
         'stay' => '1. Stay',
@@ -16,7 +16,7 @@ return [
     'documents_help' => 'PDF, JPG or PNG, max 5 MB. Files stay private and are only visible to you and the landlord.',
     'review_move_in' => 'Move-in',
     'review_stay' => ':date for :months months',
-    'review_motivation' => 'Motivation',
+    'review_motivation' => 'Why this room',
     'review_documents' => 'Documents',
     'back' => 'Back',
     'continue' => 'Continue',
@@ -52,6 +52,5 @@ return [
     'document_types' => [
         'passport_id' => 'Passport or national ID',
         'student_certificate' => 'Student certificate',
-        'other' => 'Other',
     ],
 ];

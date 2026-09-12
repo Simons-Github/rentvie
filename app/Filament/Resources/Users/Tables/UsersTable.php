@@ -14,6 +14,7 @@ class UsersTable
             ->columns([
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('email')->searchable(),
+                TextColumn::make('locale')->badge(),
                 TextColumn::make('roles.name')->badge(),
                 TextColumn::make('created_at')->since(),
             ])

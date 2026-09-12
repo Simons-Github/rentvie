@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\VideoTourUrl;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -48,7 +49,7 @@ class SecurityHeaders
             "style-src {$styleSrc}",
             "font-src 'self' https://fonts.bunny.net data:",
             "script-src {$scriptSrc}",
-            'frame-src \'self\' https://www.openstreetmap.org https://www.youtube.com',
+            'frame-src \'self\' https://www.openstreetmap.org '.implode(' ', VideoTourUrl::allowedFrameHosts()),
             "connect-src {$connectSrc}",
         ]);
     }

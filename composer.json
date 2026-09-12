@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "simon/rentvie",
     "type": "project",
-    "description": "RentVie – booking platform concept for furnished WG rooms in Vienna (Laravel 12 portfolio project).",
+    "description": "RentVie – booking platform concept for furnished rooms in shared apartments in Vienna (Laravel 12 portfolio project).",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
@@ -13,6 +13,8 @@
         "laravel/framework": "^12.61.1",
         "laravel/horizon": "^5.49",
         "laravel/tinker": "^2.10",
+        "league/flysystem-aws-s3-v3": "^3.0",
+        "sentry/sentry-laravel": "^4.27",
         "spatie/laravel-permission": "^6.25"
     },
     "require-dev": {

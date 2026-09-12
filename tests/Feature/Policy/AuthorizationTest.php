@@ -96,3 +96,40 @@ it('forbids applicants from opening another application in filament', function (
         ->get('/admin/applications/'.$application->id)
         ->assertForbidden();
 });
+
+it('returns 404 for a document whose file is missing', function () {
+    Storage::fake('local');
+
+    $applicant = applicant();
+    $application = Application::factory()->for($applicant, 'user')->create();
+    $document = storeDocument($application);
+
+    Storage::disk('local')->delete($document->path);
+
+    $this->actingAs($applicant)
+        ->get(route('application-documents.show', $document))
+        ->assertNotFound();
+});
+
+it('redirects guests away from documents and the dashboard', function () {
+    Storage::fake('local');
+
+    $application = Application::factory()->for(applicant(), 'user')->create();
+    $document = storeDocument($application);
+
+    $this->get(route('application-documents.show', $document))
+        ->assertRedirect(route('login'));
+
+    $this->get(route('dashboard'))
+        ->assertRedirect(route('login'));
+});
+
+it('forbids an admin from withdrawing an applicants application', function () {
+    $application = Application::factory()->for(applicant(), 'user')->create();
+
+    $this->actingAs(admin())
+        ->post(route('applications.withdraw', $application))
+        ->assertForbidden();
+
+    expect($application->fresh()->status->isOpen())->toBeTrue();
+});

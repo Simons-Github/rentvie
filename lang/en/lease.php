@@ -8,8 +8,6 @@ return [
     'landlord' => 'Landlord',
     'landlord_name' => 'RentVie Demo (portfolio project)',
     'tenant' => 'Tenant',
-    'name' => 'Name',
-    'email' => 'Email',
     'room' => 'Room',
     'address' => 'Address',
     'room_type' => 'Room type',

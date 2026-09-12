@@ -6,7 +6,6 @@ enum DocumentType: string
 {
     case PassportId = 'passport_id';
     case StudentCertificate = 'student_certificate';
-    case Other = 'other';
 
     public function label(): string
     {

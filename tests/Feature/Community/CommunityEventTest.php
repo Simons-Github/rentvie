@@ -3,8 +3,11 @@
 use App\Enums\CommunityEventKind;
 use App\Enums\LeaseStatus;
 use App\Filament\Resources\CommunityEvents\Pages\ManageCommunityEvents;
+use App\Models\Application;
 use App\Models\CommunityEvent;
 use App\Models\CommunityEventRsvp;
+use App\Models\Lease;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 it('shows published upcoming events and hides drafts', function () {
@@ -170,4 +173,71 @@ it('blocks applicants from the filament community resource', function () {
     $this->actingAs(applicant())
         ->get('/admin/community-events')
         ->assertForbidden();
+});
+
+it('forbids rsvp on a past event', function () {
+    $event = CommunityEvent::factory()->past()->create();
+
+    $this->actingAs(applicant())
+        ->post(route('community.rsvp.store', $event))
+        ->assertForbidden();
+
+    $this->assertDatabaseCount('community_event_rsvps', 0);
+});
+
+it('treats a second rsvp from the same user as idempotent', function () {
+    $event = CommunityEvent::factory()->create();
+    $tenant = applicant();
+
+    $this->actingAs($tenant)
+        ->from(route('community.index'))
+        ->post(route('community.rsvp.store', $event))
+        ->assertRedirect(route('community.index'));
+
+    $this->actingAs($tenant)
+        ->from(route('community.index'))
+        ->post(route('community.rsvp.store', $event))
+        ->assertRedirect(route('community.index'))
+        ->assertSessionHas('status', __('community.rsvp_confirmed'));
+
+    $this->assertDatabaseCount('community_event_rsvps', 1);
+});
+
+it('treats signed and payment pending tenants as residents but not draft or sent', function () {
+    Storage::fake('local');
+
+    $draftUser = applicant();
+    $sentUser = applicant();
+    $pendingUser = applicant();
+
+    Lease::factory()->for(Application::factory()->for($draftUser, 'user')->accepted())->create();
+    sentLeaseFor($sentUser);
+
+    $pending = signedLeaseFor($pendingUser);
+    $pending->update(['status' => LeaseStatus::PaymentPending]);
+
+    expect($draftUser->fresh()->isResident())->toBeFalse()
+        ->and($sentUser->fresh()->isResident())->toBeFalse()
+        ->and($pendingUser->fresh()->isResident())->toBeTrue();
+
+    $event = CommunityEvent::factory()->residentsOnly()->create();
+
+    $this->actingAs($pendingUser)
+        ->from(route('community.index'))
+        ->post(route('community.rsvp.store', $event))
+        ->assertRedirect(route('community.index'));
+});
+
+it('forbids cancelling an rsvp the user does not have', function () {
+    $event = CommunityEvent::factory()->create();
+
+    $this->actingAs(applicant())
+        ->delete(route('community.rsvp.destroy', $event))
+        ->assertForbidden();
+});
+
+it('shows an empty state when no events are published', function () {
+    $this->get(route('community.index'))
+        ->assertOk()
+        ->assertSee(__('community.empty'));
 });

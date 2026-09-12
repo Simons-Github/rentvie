@@ -52,7 +52,10 @@ class RoomForm
                             ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100)),
                         TextInput::make('size_sqm')->numeric()->minValue(1),
                         DatePicker::make('available_from')->required(),
-                        TextInput::make('video_tour_url')->url()->maxLength(255),
+                        TextInput::make('video_tour_url')
+                            ->url()
+                            ->maxLength(255)
+                            ->helperText('YouTube or Vimeo URL. Watch and share links are converted to an embed on the room page.'),
                         Toggle::make('is_published')->default(false),
                         Textarea::make('description')->required()->columnSpanFull()->rows(6),
                         Select::make('amenities')

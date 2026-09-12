@@ -7,7 +7,7 @@
     <form method="POST" action="{{ route('community.rsvp.destroy', $event) }}">
         @csrf
         @method('DELETE')
-        <button type="submit" class="border border-ink/20 px-4 py-2 text-sm font-medium text-ink hover:border-brick hover:text-brick">
+        <button type="submit" class="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium hover:bg-muted">
             {{ __('community.cancel_rsvp') }}
         </button>
     </form>
@@ -18,12 +18,12 @@
 @elseif ($user)
     <form method="POST" action="{{ route('community.rsvp.store', $event) }}">
         @csrf
-        <button type="submit" class="bg-pine px-4 py-2 text-sm font-medium text-white hover:bg-pine-dark">
+        <button type="submit" class="inline-flex min-h-11 items-center rounded-full bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark">
             {{ __('community.rsvp') }}
         </button>
     </form>
 @else
-    <a href="{{ route('login') }}" class="inline-block bg-pine px-4 py-2 text-sm font-medium text-white hover:bg-pine-dark">
+    <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center rounded-full bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark">
         {{ __('community.rsvp_login') }}
     </a>
 @endif

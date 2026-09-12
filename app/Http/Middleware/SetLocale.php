@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Support\PreferredLocale;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -23,18 +25,23 @@ class SetLocale
 
     private function resolveLocale(Request $request): string
     {
-        $available = config('app.available_locales');
-
         $queryLocale = $request->query('locale');
-        if (is_string($queryLocale) && in_array($queryLocale, $available, true)) {
-            $request->session()->put('locale', $queryLocale);
+        if (is_string($queryLocale) && PreferredLocale::isAvailable($queryLocale)) {
+            PreferredLocale::persist($request, $queryLocale);
 
             return $queryLocale;
         }
 
         $sessionLocale = $request->session()->get('locale');
-        if (is_string($sessionLocale) && in_array($sessionLocale, $available, true)) {
+        if (is_string($sessionLocale) && PreferredLocale::isAvailable($sessionLocale)) {
             return $sessionLocale;
+        }
+
+        $user = $request->user();
+        if ($user instanceof User && PreferredLocale::isAvailable($user->locale)) {
+            $request->session()->put('locale', $user->locale);
+
+            return $user->locale;
         }
 
         return config('app.locale');

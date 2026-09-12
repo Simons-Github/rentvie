@@ -1,5 +1,5 @@
 @props(['show' => false])
 
 @if ($show)
-    <span {{ $attributes->merge(['class' => 'bg-brass/20 px-2 py-1']) }}>{{ __('catalog.registration_possible') }}</span>
+    <span {{ $attributes->merge(['class' => 'rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground']) }}>{{ __('catalog.registration_possible') }}</span>
 @endif

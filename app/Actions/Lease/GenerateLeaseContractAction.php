@@ -28,7 +28,7 @@ class GenerateLeaseContractAction
 
             $locked->load(['user', 'room.property.district']);
 
-            $disk = 'local';
+            $disk = (string) config('filesystems.default');
             $path = 'leases/'.$locked->id.'/contract.pdf';
             $pdf = Pdf::loadView('leases.contract', ['lease' => $locked]);
 

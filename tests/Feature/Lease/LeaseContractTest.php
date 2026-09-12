@@ -12,6 +12,7 @@ use App\Models\Lease;
 use App\Notifications\LeaseSignedNotification;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -55,6 +56,22 @@ it('generates a bilingual contract pdf and marks the lease as sent', function ()
         ->and($html)->toContain(__('lease.payment_title', locale: 'en'))
         ->and($html)->not->toContain('later phase')
         ->and($html)->not->toContain('spätere Phase');
+});
+
+it('stores the contract pdf on the configured filesystem disk', function () {
+    config(['filesystems.default' => 's3']);
+    Storage::fake('s3');
+
+    $lease = Lease::factory()->create();
+
+    app(GenerateLeaseContractAction::class)->handle($lease);
+
+    $lease->refresh();
+
+    expect($lease->contract_pdf_disk)->toBe('s3')
+        ->and($lease->hasContractPdf())->toBeTrue();
+
+    Storage::disk('s3')->assertExists($lease->contract_pdf_path);
 });
 
 it('lets the tenant and an admin download the contract pdf', function () {
@@ -241,3 +258,97 @@ it('renders german lease copy on the dashboard after a locale switch', function 
         ->assertSee(__('dashboard.stepper.please_sign', locale: 'de'))
         ->assertSee(__('dashboard.lease.accept_terms', locale: 'de'));
 });
+
+it('accepts a signature that matches after trimming and case folding', function () {
+    Storage::fake('local');
+    Notification::fake();
+
+    $tenant = applicant(['name' => 'Maya Applicant']);
+    $lease = sentLeaseFor($tenant);
+
+    Livewire::actingAs($tenant)
+        ->test(LeaseSignature::class, ['lease' => $lease])
+        ->set('signature_name', '  maya applicant  ')
+        ->set('accepted_terms', true)
+        ->call('sign')
+        ->assertHasNoErrors();
+
+    expect($lease->fresh()->status)->toBe(LeaseStatus::Signed)
+        ->and($lease->fresh()->signature_name)->toBe('  maya applicant  ');
+});
+
+it('requires the applicant to accept the contract terms', function () {
+    Storage::fake('local');
+
+    $tenant = applicant(['name' => 'Maya Applicant']);
+    $lease = sentLeaseFor($tenant);
+
+    Livewire::actingAs($tenant)
+        ->test(LeaseSignature::class, ['lease' => $lease])
+        ->set('signature_name', 'Maya Applicant')
+        ->set('accepted_terms', false)
+        ->call('sign')
+        ->assertHasErrors(['accepted_terms']);
+
+    expect($lease->fresh()->status)->toBe(LeaseStatus::Sent);
+});
+
+it('rate limits repeated signature attempts', function () {
+    Storage::fake('local');
+
+    $tenant = applicant(['name' => 'Maya Applicant']);
+    $lease = sentLeaseFor($tenant);
+    $key = 'leases:'.$tenant->id;
+
+    foreach (range(1, 5) as $ignored) {
+        RateLimiter::hit($key, 60);
+    }
+
+    Livewire::actingAs($tenant)
+        ->test(LeaseSignature::class, ['lease' => $lease])
+        ->set('signature_name', 'Maya Applicant')
+        ->set('accepted_terms', true)
+        ->call('sign')
+        ->assertHasErrors(['signature_name'])
+        ->assertSee(__('dashboard.lease.rate_limited'));
+
+    expect($lease->fresh()->status)->toBe(LeaseStatus::Sent);
+});
+
+it('is a no-op when generating a contract for a lease that is already sent or signed', function () {
+    Storage::fake('local');
+
+    $sent = sentLeaseFor(applicant());
+    $signed = signedLeaseFor(applicant());
+    $originalPath = $sent->contract_pdf_path;
+
+    expect(app(GenerateLeaseContractAction::class)->handle($sent)->status)->toBe(LeaseStatus::Sent)
+        ->and($sent->fresh()->contract_pdf_path)->toBe($originalPath)
+        ->and(app(GenerateLeaseContractAction::class)->handle($signed)->status)->toBe(LeaseStatus::Signed);
+});
+
+it('returns 404 when the contract pdf is missing', function () {
+    Storage::fake('local');
+
+    $tenant = applicant();
+    $lease = Lease::factory()->for(Application::factory()->for($tenant, 'user')->accepted())->create();
+
+    $this->actingAs($tenant)
+        ->get(route('leases.contract', $lease))
+        ->assertNotFound();
+});
+
+it('shows a checkout flash on the dashboard after stripe redirects back', function (string $query, string $message) {
+    Storage::fake('local');
+
+    $tenant = applicant();
+    signedLeaseFor($tenant);
+
+    $this->actingAs($tenant)
+        ->get(route('dashboard', ['checkout' => $query]))
+        ->assertOk()
+        ->assertSee($message);
+})->with([
+    ['success', 'Payment submitted. We will confirm it shortly.'],
+    ['cancelled', 'Payment was cancelled. You can try the payment again when you are ready.'],
+]);

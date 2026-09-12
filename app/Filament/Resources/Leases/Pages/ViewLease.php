@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Leases\Pages;
 
 use App\Filament\Resources\Leases\LeaseResource;
-use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewLease extends ViewRecord
@@ -12,8 +11,6 @@ class ViewLease extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [
-            EditAction::make(),
-        ];
+        return [];
     }
 }

@@ -12,13 +12,14 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 - [ ] At **1280px**: three-column grid; pine/brick/limestone palette, **no blue or purple**.
 - [ ] Empty filter result (e.g. max €1) shows the dashed empty state, not a blank page.
 - [ ] Pagination previous/next stays usable if more than nine rooms exist.
+- [ ] Switching **de** / **en** in the header keeps that language on the next page. After login, follow-up mail uses the same language.
 
 ## 2. Room detail `/rooms/{slug}`
 
 - [ ] Unique `<title>` and meta description; cover image is used for Open Graph when present.
-- [ ] All-inclusive price, deposit, badges, description, amenities, video placeholder, OSM map.
+- [ ] All-inclusive price, deposit, badges, description, amenities, video tour (YouTube/Vimeo embed when a URL is set, otherwise the coming-soon panel), OSM map.
 - [ ] Unpublished or occupied rooms are not reachable from the grid; occupied rooms show a reserved note instead of Apply.
-- [ ] “Apply for this room” is full-width and tappable at 375px.
+- [ ] “Apply to move in” is full-width and tappable at 375px.
 
 ## 3. Guest apply redirect
 
@@ -29,7 +30,7 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 
 - [ ] Wizard steps: stay → documents → review. **Back** from step 3 still shows the uploaded file names; you do not have to re-select PDFs/JPGs.
 - [ ] Invalid files (`.txt`, over 5 MB) show an error and do not advance.
-- [ ] Submit flashes a confirmation and lists the application on `/dashboard` with stepper **Request sent**.
+- [ ] Submit flashes a confirmation and lists the application on `/dashboard` with stepper **Application sent**.
 - [ ] Document download links work for **your** files and 403 for another account (Jonas).
 - [ ] Withdraw only appears on open applications and returns you to the dashboard with status Withdrawn.
 
@@ -52,7 +53,7 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 
 - [ ] Maya’s dashboard shows **Contract** / **Please sign** with the PDF iframe after accept.
 - [ ] Signing with a mismatched name is rejected; signing with the account name moves the lease to `signed` and shows **Payment**.
-- [ ] Without Stripe keys, **Pay deposit and first month** opens the local demo checkout. Confirming it marks the lease `active` without charging a card.
+- [ ] Without Stripe test keys, **Pay deposit and first month** fails instead of opening a local fake checkout. Configure `STRIPE_KEY` / `STRIPE_SECRET` (test mode) for this step.
 - [ ] With test keys, the same button redirects to Stripe Checkout. Card `4242 4242 4242 4242`.
 - [ ] `stripe listen --forward-to localhost:8000/stripe/webhook` is running; after success the lease is `active` and the stepper shows payment complete / move-in confirmed.
 - [ ] Cancel or expire checkout: status stays `payment_pending`; **Retry payment** still works.
@@ -61,6 +62,7 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 ## 8. Follow-up emails
 
 - [ ] With `QUEUE_CONNECTION=sync` (or a running `php artisan horizon` / `queue:work`), backdate an open application’s `created_at` by 49 hours and run `php artisan follow-ups:send`. `storage/logs/laravel.log` contains the review reminder; `review_reminder_sent_at` is set.
+- [ ] Switch the UI to **de**, submit or use a German applicant, and confirm the reminder subject/body is German even if `APP_LOCALE=en`.
 - [ ] A second run does not send another copy of that reminder.
 - [ ] A sent, unsigned lease with `updated_at` 25 hours back gets a signature reminder. A signed lease does not.
 

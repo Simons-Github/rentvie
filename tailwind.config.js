@@ -27,15 +27,29 @@ export default {
                     light: '#F4F0E8',
                 },
                 ink: {
-                    DEFAULT: '#1A1A18',
+                    DEFAULT: '#222222',
                 },
                 brass: {
                     DEFAULT: '#B8963E',
                 },
+                background: '#FFFFFF',
+                foreground: '#222222',
+                muted: {
+                    DEFAULT: '#F7F7F7',
+                    foreground: '#717171',
+                },
+                border: '#DDDDDD',
+                primary: {
+                    DEFAULT: '#1F3D2B',
+                    dark: '#15281C',
+                    foreground: '#FFFFFF',
+                },
             },
             fontFamily: {
-                sans: ['"Source Sans 3"', ...defaultTheme.fontFamily.sans],
-                serif: ['"Source Serif 4"', ...defaultTheme.fontFamily.serif],
+                sans: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
+            },
+            boxShadow: {
+                card: '0 6px 16px rgba(34, 34, 34, 0.12)',
             },
         },
     },

@@ -14,6 +14,10 @@ class UserForm
             ->components([
                 TextInput::make('name')->required()->maxLength(255),
                 TextInput::make('email')->email()->required()->unique(ignoreRecord: true),
+                Select::make('locale')
+                    ->options(collect(config('app.available_locales'))->mapWithKeys(fn (string $locale) => [$locale => strtoupper($locale)]))
+                    ->required()
+                    ->default(config('app.locale')),
                 TextInput::make('password')
                     ->password()
                     ->dehydrated(fn ($state) => filled($state))

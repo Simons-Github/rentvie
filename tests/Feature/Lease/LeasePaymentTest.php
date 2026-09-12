@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\LeaseStatus;
+use App\Filament\Resources\Leases\LeaseResource;
 use App\Filament\Resources\Leases\Pages\ListLeases;
 use App\Models\Application;
 use App\Models\Lease;
@@ -180,6 +181,63 @@ it('redirects guests away from checkout', function () {
         ->assertRedirect(route('login'));
 });
 
+it('does not activate a lease when the webhook omits amount_total', function () {
+    $tenant = applicant();
+    $lease = signedLeaseFor($tenant);
+
+    $this->actingAs($tenant)->post(route('leases.checkout', $lease));
+    $lease->refresh();
+
+    stripeWebhook('checkout.session.completed', [
+        'id' => $lease->stripe_checkout_session_id,
+        'object' => 'checkout.session',
+        'payment_status' => 'paid',
+        'status' => 'complete',
+        'currency' => 'eur',
+        'metadata' => ['lease_id' => (string) $lease->id],
+        'client_reference_id' => (string) $lease->id,
+    ])->assertOk();
+
+    expect($lease->fresh()->status)->toBe(LeaseStatus::PaymentPending)
+        ->and($lease->fresh()->paid_at)->toBeNull();
+});
+
+it('does not activate a lease when the webhook amount does not match', function () {
+    $tenant = applicant();
+    $lease = signedLeaseFor($tenant);
+
+    $this->actingAs($tenant)->post(route('leases.checkout', $lease));
+    $lease->refresh();
+
+    stripeWebhook('checkout.session.completed', [
+        'id' => $lease->stripe_checkout_session_id,
+        'object' => 'checkout.session',
+        'payment_status' => 'paid',
+        'status' => 'complete',
+        'amount_total' => 1,
+        'currency' => 'eur',
+        'metadata' => ['lease_id' => (string) $lease->id],
+        'client_reference_id' => (string) $lease->id,
+    ])->assertOk();
+
+    expect($lease->fresh()->status)->toBe(LeaseStatus::PaymentPending)
+        ->and($lease->fresh()->paid_at)->toBeNull();
+});
+
+it('does not expose lease create or edit pages', function () {
+    $lease = signedLeaseFor(applicant());
+
+    $this->actingAs(admin())
+        ->get('/admin/leases/create')
+        ->assertNotFound();
+
+    $this->actingAs(admin())
+        ->get('/admin/leases/'.$lease->getKey().'/edit')
+        ->assertNotFound();
+
+    expect(LeaseResource::canEdit($lease))->toBeFalse();
+});
+
 it('shows payment status in the filament lease table', function () {
     $lease = Lease::factory()->paymentPending()->create();
 
@@ -190,4 +248,131 @@ it('shows payment status in the filament lease table', function () {
         ->assertSee($lease->room->title)
         ->assertSee('Payment pending')
         ->assertSee('Pending');
+});
+
+it('lets the tenant retry checkout after the stripe session expires', function () {
+    $tenant = applicant();
+    $lease = signedLeaseFor($tenant);
+
+    $this->actingAs($tenant)->post(route('leases.checkout', $lease))->assertRedirect();
+    $lease->refresh();
+
+    stripeWebhook('checkout.session.expired', [
+        'id' => $lease->stripe_checkout_session_id,
+        'object' => 'checkout.session',
+        'status' => 'expired',
+        'payment_status' => 'unpaid',
+        'metadata' => ['lease_id' => (string) $lease->id],
+    ])->assertOk();
+
+    $this->actingAs($tenant)
+        ->post(route('leases.checkout', $lease))
+        ->assertRedirect($this->gateway->url);
+
+    expect($lease->fresh()->status)->toBe(LeaseStatus::PaymentPending)
+        ->and($this->gateway->created)->toHaveCount(2);
+});
+
+it('does not activate a lease twice from a repeated paid webhook', function () {
+    Notification::fake();
+
+    $tenant = applicant();
+    $lease = signedLeaseFor($tenant);
+
+    $this->actingAs($tenant)->post(route('leases.checkout', $lease));
+    $lease->refresh();
+
+    $payload = [
+        'id' => $lease->stripe_checkout_session_id,
+        'object' => 'checkout.session',
+        'payment_status' => 'paid',
+        'status' => 'complete',
+        'amount_total' => $lease->paymentTotalCents(),
+        'currency' => 'eur',
+        'metadata' => ['lease_id' => (string) $lease->id],
+        'client_reference_id' => (string) $lease->id,
+    ];
+
+    stripeWebhook('checkout.session.completed', $payload)->assertOk();
+    $paidAt = $lease->fresh()->paid_at;
+
+    stripeWebhook('checkout.session.completed', $payload)->assertOk();
+
+    expect($lease->fresh()->status)->toBe(LeaseStatus::Active)
+        ->and($lease->fresh()->paid_at?->equalTo($paidAt))->toBeTrue();
+
+    Notification::assertSentToTimes($tenant, LeasePaymentReceivedNotification::class, 1);
+});
+
+it('ignores a completed webhook that is not marked paid', function () {
+    $tenant = applicant();
+    $lease = signedLeaseFor($tenant);
+
+    $this->actingAs($tenant)->post(route('leases.checkout', $lease));
+    $lease->refresh();
+
+    stripeWebhook('checkout.session.completed', [
+        'id' => $lease->stripe_checkout_session_id,
+        'object' => 'checkout.session',
+        'payment_status' => 'unpaid',
+        'status' => 'complete',
+        'amount_total' => $lease->paymentTotalCents(),
+        'currency' => 'eur',
+        'metadata' => ['lease_id' => (string) $lease->id],
+        'client_reference_id' => (string) $lease->id,
+    ])->assertOk();
+
+    expect($lease->fresh()->status)->toBe(LeaseStatus::PaymentPending)
+        ->and($lease->fresh()->paid_at)->toBeNull();
+});
+
+it('does not activate an unsigned lease from a paid webhook', function () {
+    $lease = sentLeaseFor(applicant());
+
+    stripeWebhook('checkout.session.completed', [
+        'id' => 'cs_test_unsigned',
+        'object' => 'checkout.session',
+        'payment_status' => 'paid',
+        'status' => 'complete',
+        'amount_total' => $lease->paymentTotalCents(),
+        'currency' => 'eur',
+        'metadata' => ['lease_id' => (string) $lease->id],
+        'client_reference_id' => (string) $lease->id,
+    ])->assertOk();
+
+    expect($lease->fresh()->status)->toBe(LeaseStatus::Sent)
+        ->and($lease->fresh()->paid_at)->toBeNull();
+});
+
+it('ignores paid webhooks for an unknown lease', function () {
+    stripeWebhook('checkout.session.completed', [
+        'id' => 'cs_test_unknown',
+        'object' => 'checkout.session',
+        'payment_status' => 'paid',
+        'status' => 'complete',
+        'amount_total' => 165000,
+        'currency' => 'eur',
+        'metadata' => ['lease_id' => '999999'],
+        'client_reference_id' => '999999',
+    ])->assertOk();
+
+    expect(Lease::query()->where('status', LeaseStatus::Active)->count())->toBe(0);
+});
+
+it('forbids checkout on leases that are not signed or payment pending', function () {
+    $tenant = applicant();
+    $sent = sentLeaseFor($tenant);
+    $active = signedLeaseFor($tenant);
+    $active->update([
+        'status' => LeaseStatus::Active,
+        'paid_at' => now(),
+    ]);
+
+    $this->actingAs($tenant)
+        ->post(route('leases.checkout', $sent))
+        ->assertForbidden();
+
+    $this->actingAs($tenant)
+        ->post(route('leases.checkout', $active))
+        ->assertForbidden();
 });

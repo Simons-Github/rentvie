@@ -22,4 +22,11 @@ class Amenity extends Model
     {
         return $this->belongsToMany(Room::class);
     }
+
+    public function label(): string
+    {
+        $key = 'catalog.amenities.'.$this->slug;
+
+        return trans()->has($key) ? __($key) : $this->name;
+    }
 }

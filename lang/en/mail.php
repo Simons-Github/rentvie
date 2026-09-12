@@ -9,7 +9,7 @@ return [
         'action' => 'Track your application',
     ],
     'lease_signature_reminder' => [
-        'subject' => 'Please sign your RentVie tenancy agreement',
+        'subject' => 'Please sign your RentVie contract',
         'greeting' => 'Hi :name,',
         'intro' => 'Your contract for :room is ready to sign.',
         'next' => 'Open your dashboard, review the PDF, and sign with your account name.',
