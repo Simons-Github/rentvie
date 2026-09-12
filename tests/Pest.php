@@ -8,17 +8,25 @@ use App\Models\Lease;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->beforeEach(fn () => $this->seed(RoleSeeder::class))
+    ->beforeEach(function (): void {
+        Cache::flush();
+        $this->seed(RoleSeeder::class);
+    })
     ->in('Feature');
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->beforeEach(fn () => $this->seed(RoleSeeder::class))
+    ->beforeEach(function (): void {
+        Cache::flush();
+        $this->seed(RoleSeeder::class);
+    })
     ->in('Unit');
 
 function applicant(array $attributes = []): User
@@ -71,4 +79,35 @@ function signedLeaseFor(User $user, array $attributes = []): Lease
     ]);
 
     return $lease->fresh();
+}
+
+function stripeWebhook(
+    string $type,
+    array $object,
+    bool $validSignature = true,
+    bool $includeSignature = true,
+): TestResponse {
+    $payload = json_encode([
+        'id' => 'evt_test_'.fake()->uuid(),
+        'object' => 'event',
+        'type' => $type,
+        'data' => ['object' => $object],
+    ], JSON_THROW_ON_ERROR);
+
+    $headers = [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_ACCEPT' => 'application/json',
+    ];
+
+    if ($includeSignature) {
+        $timestamp = time();
+        $secret = (string) config('cashier.webhook.secret');
+        $signature = $validSignature
+            ? hash_hmac('sha256', $timestamp.'.'.$payload, $secret)
+            : 'invalid';
+
+        $headers['HTTP_STRIPE_SIGNATURE'] = "t={$timestamp},v1={$signature}";
+    }
+
+    return test()->call('POST', '/stripe/webhook', [], [], [], $headers, $payload);
 }

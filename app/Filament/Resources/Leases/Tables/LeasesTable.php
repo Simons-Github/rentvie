@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Leases\Tables;
 
 use App\Enums\LeaseStatus;
+use App\Models\Lease;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -19,7 +20,32 @@ class LeasesTable
                 TextColumn::make('room.title')->searchable(),
                 TextColumn::make('status')
                     ->badge()
+                    ->color(fn (LeaseStatus $state): string => match ($state) {
+                        LeaseStatus::PaymentPending => 'warning',
+                        LeaseStatus::Active => 'success',
+                        LeaseStatus::Signed => 'info',
+                        LeaseStatus::Void => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (LeaseStatus $state) => $state->label()),
+                TextColumn::make('payment')
+                    ->label('Payment')
+                    ->badge()
+                    ->state(fn (Lease $record): string => match ($record->status) {
+                        LeaseStatus::PaymentPending => 'Pending',
+                        LeaseStatus::Active => 'Paid',
+                        LeaseStatus::Signed => 'Awaiting payment',
+                        default => '—',
+                    })
+                    ->color(fn (Lease $record): string => match ($record->status) {
+                        LeaseStatus::PaymentPending => 'warning',
+                        LeaseStatus::Active => 'success',
+                        LeaseStatus::Signed => 'info',
+                        default => 'gray',
+                    }),
+                TextColumn::make('paid_at')
+                    ->dateTime()
+                    ->placeholder('—'),
                 TextColumn::make('starts_on')->date(),
                 TextColumn::make('ends_on')->date(),
             ])

@@ -32,6 +32,10 @@ class LeaseFactory extends Factory
             'signed_at' => null,
             'signature_ip' => null,
             'signature_name' => null,
+            'stripe_checkout_session_id' => null,
+            'deposit_amount' => null,
+            'first_month_rent_amount' => null,
+            'paid_at' => null,
         ];
     }
 
@@ -63,6 +67,37 @@ class LeaseFactory extends Factory
             'signed_at' => now(),
             'signature_ip' => '127.0.0.1',
             'signature_name' => 'Maya Applicant',
+        ]);
+    }
+
+    public function paymentPending(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'status' => LeaseStatus::PaymentPending,
+            'contract_pdf_disk' => 'local',
+            'contract_pdf_path' => 'leases/'.fake()->uuid().'/contract.pdf',
+            'signed_at' => now(),
+            'signature_ip' => '127.0.0.1',
+            'signature_name' => 'Maya Applicant',
+            'stripe_checkout_session_id' => 'cs_test_'.fake()->uuid(),
+            'deposit_amount' => 80000,
+            'first_month_rent_amount' => 85000,
+        ]);
+    }
+
+    public function active(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'status' => LeaseStatus::Active,
+            'contract_pdf_disk' => 'local',
+            'contract_pdf_path' => 'leases/'.fake()->uuid().'/contract.pdf',
+            'signed_at' => now(),
+            'signature_ip' => '127.0.0.1',
+            'signature_name' => 'Maya Applicant',
+            'stripe_checkout_session_id' => 'cs_test_'.fake()->uuid(),
+            'deposit_amount' => 80000,
+            'first_month_rent_amount' => 85000,
+            'paid_at' => now(),
         ]);
     }
 

@@ -4,7 +4,7 @@ RentVie is a booking-platform concept for furnished WG rooms in Vienna: a public
 
 RentVie ist ein unabhängiges Portfolio-Projekt, inspiriert von realen Coliving-Buchungsplattformen in Wien. Keine Verbindung zu bestehenden Unternehmen oder Marken.
 
-This is **demo software**. It does not take real bookings or payments, and must not be used with real identity documents or live customer data.
+This is **demo software**. It does not take live bookings or live Stripe charges, and must not be used with real identity documents or live customer data. Stripe, if configured, must stay on **test-mode** keys (`pk_test_` / `sk_test_`).
 
 ## Stack
 
@@ -13,7 +13,9 @@ This is **demo software**. It does not take real bookings or payments, and must 
 - Livewire 4 + Filament 5 for the public filters/wizard and `/admin`
 - Spatie Permission (`admin`, `applicant`)
 - Pest 3 against a **MySQL** test database (SQLite is the wrong tool here)
-- Queue driver: `database` (Horizon/Redis are phase 2)
+- Laravel Cashier (Stripe Checkout, **test mode only**) for deposit + first month rent
+- Cache: Redis for the public room grid (`CACHE_STORE=redis`); `database` still works without Redis
+- Queue driver: `database` (Horizon is still later)
 
 ## Setup
 
@@ -33,7 +35,25 @@ npm run build
 php artisan serve
 ```
 
-Local mail goes to the `log` driver. Run `php artisan queue:work` if you want queued application emails written out of process; tests use `QUEUE_CONNECTION=sync`.
+Local mail goes to the `log` driver. Run `php artisan queue:work` if you want queued emails written out of process; tests use `QUEUE_CONNECTION=sync`.
+
+The homepage room grid is cached per filter set. Point `CACHE_STORE` at Redis when it is available (Herd/Docker/`redis-server`). Publishing, unpublishing, or occupying a room bumps the cache version so the next request is fresh. Tests use the in-memory `array` store.
+
+## Stripe test mode (optional, local)
+
+Use **test keys only**. Never put `pk_live_` / `sk_live_` in `.env`.
+
+1. Copy the commented placeholders from `.env.example` into `.env` and fill them from the [Stripe test dashboard](https://dashboard.stripe.com/test/apikeys).
+2. Forward webhooks:
+
+```bash
+stripe listen --forward-to localhost:8000/stripe/webhook
+```
+
+3. Put the printed `whsec_...` into `STRIPE_WEBHOOK_SECRET` and restart the app.
+4. After signing a lease, pay with `4242 4242 4242 4242`. The lease becomes `active` only when `checkout.session.completed` is verified. Cancel or expiry leaves `payment_pending` so the applicant can retry.
+
+Tests mock Stripe and use dummy keys in `phpunit.xml`. They never call the live network.
 
 Follow-up reminders (stale applications after 48h, unsigned leases after 24h) run on the scheduler. Locally use `php artisan schedule:work`, or send a one-off batch with `php artisan follow-ups:send`. In production, cron `* * * * * php artisan schedule:run`.
 
@@ -67,11 +87,11 @@ Only **Accept** in Filament occupies the room:
 
 1. `AcceptApplicationAction` starts a short DB transaction.
 2. It `lockForUpdate()`s the `rooms` row first (deterministic lock order).
-3. It creates a lease with status `pending_signature` and marks the application accepted.
+3. It creates a lease with status `draft` (PDF generation then moves it to `sent`) and marks the application accepted.
 4. Sibling open applications for that room are rejected after the lease exists.
 5. Mail is queued with `afterCommit()`, so a rollback cannot notify.
 
-MySQL has no exclusion constraints, so occupancy is also enforced with a generated column `leases.occupies_room` (1 while status is `pending_signature` or `active`, otherwise NULL) and a unique index on `(room_id, occupies_room)`. A race that slips past the lock still fails with a unique violation, mapped to `RoomAlreadyOccupiedException`.
+MySQL has no exclusion constraints, so occupancy is also enforced with a generated column `leases.occupies_room` (1 while status is `draft`, `sent`, `signed`, `payment_pending`, or `active`, otherwise NULL) and a unique index on `(room_id, occupies_room)`. A race that slips past the lock still fails with a unique violation, mapped to `RoomAlreadyOccupiedException`.
 
 Tests cover sequential double-accept, the unique constraint, and a two-connection `lockForUpdate` wait. Do not run this domain against SQLite.
 
@@ -79,11 +99,11 @@ Tests cover sequential double-accept, the unique constraint, and a two-connectio
 
 - Application files live on the private `local` disk (`storage/app/private`). There is no public URL. Download goes through `application-documents.show` after the policy check.
 - Uploads are limited to PDF/JPG/PNG, 5 MB, and at most three files. MIME type is taken from file content, not the extension alone.
-- Login, register, apply, withdraw, and upload routes are rate-limited. Security headers (CSP, X-Frame-Options, nosniff) are applied globally.
+- Login, register, apply, withdraw, upload, and community RSVP routes are rate-limited. Security headers (CSP, X-Frame-Options, nosniff) are applied globally.
 - PII kept in the demo: name, email, move-in date, motivation, ID and student certificate. Treat it as disposable; wipe with `php artisan migrate:fresh --seed`.
 
 Suggested CI: `php artisan test` against MySQL, plus `composer audit` and `npm audit`.
 
 ## Phase 2 (not built)
 
-Stripe, community, blog, Redis/Horizon. E-signature, i18n, and automated follow-up emails (`php artisan follow-ups:send`) are in place. `rooms.video_tour_url` remains an intentional seam.
+Blog and Horizon. E-signature, Stripe test checkout, the house community calendar (`/community`), en/de UI locale switching, automated follow-up emails (`php artisan follow-ups:send`), and Redis caching for the public room grid are in place. `rooms.video_tour_url` remains an intentional seam.

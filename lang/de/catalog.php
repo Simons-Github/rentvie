@@ -76,15 +76,15 @@ return [
         ],
         [
             'question' => 'Wie hoch ist die Kaution?',
-            'answer' => 'Die Demo-Inserate nutzen eine Kaution von 800 €. Später würde sie online eingezogen; im MVP dient sie nur der Transparenz.',
+            'answer' => 'Die Demo-Inserate nutzen typischerweise eine Kaution von 800 €. Nach der Unterschrift zieht Stripe Checkout (Testmodus) Kaution plus erste Monatsmiete in einer Zahlung ein. Der Aufenthalt wird erst nach bestätigter Zahlung aktiv.',
         ],
         [
             'question' => 'Wie lange ist die Kündigungsfrist?',
-            'answer' => 'MVP-Aufenthalte dauern 3–12 Monate. Eine spätere Vertragsphase bestätigt die genaue Kündigungsfrist im zweisprachigen Mietvertrag.',
+            'answer' => 'Demo-Aufenthalte dauern 3–12 Monate. Der zweisprachige Mietvertrag nutzt eine vereinfachte Frist von einem Kalendermonat zum Monatsletzten; das ist Demo-Text, keine Rechtsberatung.',
         ],
         [
             'question' => 'Ist RentVie ein echtes Vermietungsunternehmen?',
-            'answer' => 'Nein. RentVie ist ein unabhängiges Portfolio-Projekt, inspiriert von echten Coliving-Buchungsplattformen in Wien. Es besteht keine Verbindung zu bestehenden Unternehmen oder Marken, und es werden keine echten Buchungen oder Zahlungen angenommen.',
+            'answer' => 'Nein. RentVie ist ein unabhängiges Portfolio-Projekt, inspiriert von echten Coliving-Buchungsplattformen in Wien. Es besteht keine Verbindung zu bestehenden Unternehmen oder Marken. Buchungen sind Demo-only; Stripe läuft im Testmodus und darf keine Live-Keys oder echten Kundendaten verwenden.',
         ],
     ],
     'testimonials' => [

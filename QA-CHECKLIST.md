@@ -37,7 +37,7 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 
 - [ ] Maya cannot open `/admin` (403). Guest is sent to `/admin/login`.
 - [ ] Admin login uses pine/brick, not Filament default blue/violet.
-- [ ] Open two applications on one room (Maya + Jonas). **Accept** one: a lease `pending_signature` appears, the other application is declined, the room drops off `/`.
+- [ ] Open two applications on one room (Maya + Jonas). **Accept** one: a lease `draft` is created and then becomes `sent` with a PDF; the other application is declined; the room drops off `/`.
 - [ ] Accepting the second application shows an occupied error; there is still **one** lease.
 - [ ] Decline with a reason stores the reason and emails stay queued (check `storage/logs/laravel.log` if mail is `log`).
 - [ ] Opening a submitted application moves it to **In review**.
@@ -46,10 +46,30 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 
 - [ ] No unescaped user motivation HTML on dashboard or admin view.
 - [ ] Security headers present (`X-Frame-Options`, `nosniff`) on `/`.
-- [ ] After accept, the public grid no longer lists that room without a refresh workaround (hard refresh is fine).
+- [ ] After accept, a new load of `/` no longer lists that room (the grid cache is invalidated; a hard refresh is enough).
 
-## 7. Follow-up emails
+## 7. Lease signature and Stripe test payment
+
+- [ ] Maya’s dashboard shows **Contract** / **Please sign** with the PDF iframe after accept.
+- [ ] Signing with a mismatched name is rejected; signing with the account name moves the lease to `signed` and shows **Payment**.
+- [ ] Without Stripe keys, **Pay deposit and first month** opens the local demo checkout. Confirming it marks the lease `active` without charging a card.
+- [ ] With test keys, the same button redirects to Stripe Checkout. Card `4242 4242 4242 4242`.
+- [ ] `stripe listen --forward-to localhost:8000/stripe/webhook` is running; after success the lease is `active` and the stepper shows payment complete / move-in confirmed.
+- [ ] Cancel or expire checkout: status stays `payment_pending`; **Retry payment** still works.
+- [ ] Jonas cannot open Maya’s checkout (403). Admin Filament lease table shows Payment pending / Paid badges.
+- [ ] Horizon is not required; `QUEUE_CONNECTION=database` is enough. Redis is optional for the room grid (`CACHE_STORE=redis`); `database` still serves the same cache keys.
+
+## 8. Follow-up emails
 
 - [ ] With `QUEUE_CONNECTION=sync` (or a running `queue:work`), backdate an open application’s `created_at` by 49 hours and run `php artisan follow-ups:send`. `storage/logs/laravel.log` contains the review reminder; `review_reminder_sent_at` is set.
 - [ ] A second run does not send another copy of that reminder.
 - [ ] A sent, unsigned lease with `updated_at` 25 hours back gets a signature reminder. A signed lease does not.
+
+## 9. Community calendar `/community`
+
+- [ ] Header and footer expose **Community**. Homepage teaser links to the calendar.
+- [ ] At **375px**: event rows stack (date, copy, RSVP); header links wrap.
+- [ ] Published upcoming events appear; unpublished drafts do not; a past event can sit in the history list.
+- [ ] Guest sees **Log in to RSVP**. After login as Maya, **I am in** stores an RSVP and **Cancel RSVP** removes it.
+- [ ] A **Residents only** event shows the gate for Maya until her lease is **signed**; Jonas cannot cancel Maya’s RSVP.
+- [ ] Admin Filament **Community → Community events** can create/edit a published event; Maya cannot open `/admin/community-events`.

@@ -100,6 +100,49 @@ it('enforces the occupying lease unique constraint', function () {
     ]))->toThrow(QueryException::class);
 });
 
+it('keeps unique occupancy across payment pending and active statuses', function (LeaseStatus $status) {
+    $room = Room::factory()->published()->create();
+    $first = Application::factory()->for($room)->for(applicant(), 'user')->accepted()->create();
+    $second = Application::factory()->for($room)->for(applicant(), 'user')->accepted()->create();
+
+    Lease::factory()->for($first)->for($room)->for($first->user)->create([
+        'status' => $status,
+    ]);
+
+    expect(Lease::query()->occupying()->where('room_id', $room->id)->count())->toBe(1)
+        ->and($status->occupiesRoom())->toBeTrue();
+
+    expect(fn () => Lease::factory()->for($second)->for($room)->for($second->user)->create([
+        'status' => LeaseStatus::Draft,
+    ]))->toThrow(QueryException::class);
+})->with([
+    LeaseStatus::Signed,
+    LeaseStatus::PaymentPending,
+    LeaseStatus::Active,
+]);
+
+it('releases occupancy when a lease is void or ended', function (LeaseStatus $status) {
+    $room = Room::factory()->published()->create();
+    $first = Application::factory()->for($room)->for(applicant(), 'user')->accepted()->create();
+    $second = Application::factory()->for($room)->for(applicant(), 'user')->accepted()->create();
+
+    Lease::factory()->for($first)->for($room)->for($first->user)->create([
+        'status' => $status,
+    ]);
+
+    expect(Lease::query()->occupying()->where('room_id', $room->id)->count())->toBe(0)
+        ->and($status->occupiesRoom())->toBeFalse();
+
+    Lease::factory()->for($second)->for($room)->for($second->user)->create([
+        'status' => LeaseStatus::Draft,
+    ]);
+
+    expect(Lease::query()->occupying()->where('room_id', $room->id)->count())->toBe(1);
+})->with([
+    LeaseStatus::Void,
+    LeaseStatus::Ended,
+]);
+
 it('allows a new application after a rejection', function () {
     $room = Room::factory()->published()->create();
     $user = applicant();

@@ -51,6 +51,10 @@
             <th>{{ __('lease.monthly_rent', locale: 'en') }} / {{ __('lease.monthly_rent', locale: 'de') }}</th>
             <td>{{ $lease->room->monthlyRentFormatted() }}</td>
         </tr>
+        <tr>
+            <th>{{ __('lease.deposit_title', locale: 'en') }} / {{ __('lease.deposit_title', locale: 'de') }}</th>
+            <td>{{ $lease->room->depositFormatted() }}</td>
+        </tr>
     </table>
 
     <h2>{{ __('lease.term', locale: 'en') }} / {{ __('lease.term', locale: 'de') }}</h2>
@@ -77,6 +81,12 @@
         <strong>{{ __('lease.deposit_title', locale: 'en') }} / {{ __('lease.deposit_title', locale: 'de') }}</strong>
         <span class="lang">EN</span> {{ __('lease.deposit', ['amount' => $lease->room->depositFormatted()], 'en') }}<br>
         <span class="lang">DE</span> {{ __('lease.deposit', ['amount' => $lease->room->depositFormatted()], 'de') }}
+    </div>
+
+    <div class="clause">
+        <strong>{{ __('lease.payment_title', locale: 'en') }} / {{ __('lease.payment_title', locale: 'de') }}</strong>
+        <span class="lang">EN</span> {{ __('lease.payment', ['deposit' => $lease->room->depositFormatted(), 'rent' => $lease->room->monthlyRentFormatted(), 'total' => $lease->formattedPaymentTotal()], 'en') }}<br>
+        <span class="lang">DE</span> {{ __('lease.payment', ['deposit' => $lease->room->depositFormatted(), 'rent' => $lease->room->monthlyRentFormatted(), 'total' => $lease->formattedPaymentTotal()], 'de') }}
     </div>
 
     <div class="clause">

@@ -29,6 +29,10 @@ class Lease extends Model
         'signature_ip',
         'signature_name',
         'signature_reminder_sent_at',
+        'stripe_checkout_session_id',
+        'deposit_amount',
+        'first_month_rent_amount',
+        'paid_at',
     ];
 
     /**
@@ -44,6 +48,9 @@ class Lease extends Model
             'status' => LeaseStatus::class,
             'signed_at' => 'datetime',
             'signature_reminder_sent_at' => 'datetime',
+            'deposit_amount' => 'integer',
+            'first_month_rent_amount' => 'integer',
+            'paid_at' => 'datetime',
         ];
     }
 
@@ -90,5 +97,43 @@ class Lease extends Model
     public function isSigned(): bool
     {
         return $this->status === LeaseStatus::Signed;
+    }
+
+    public function hasBeenSigned(): bool
+    {
+        return $this->status->hasBeenSigned();
+    }
+
+    public function isPaymentPending(): bool
+    {
+        return $this->status === LeaseStatus::PaymentPending;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === LeaseStatus::Active;
+    }
+
+    public function canStartCheckout(): bool
+    {
+        return $this->status->canStartCheckout();
+    }
+
+    public function paymentTotalCents(): int
+    {
+        $deposit = $this->deposit_amount ?? $this->deposit_cents;
+        $rent = $this->first_month_rent_amount ?? $this->monthly_rent_cents;
+
+        return $deposit + $rent;
+    }
+
+    public function formattedEuroAmount(int $cents): string
+    {
+        return '€'.number_format($cents / 100, 0, '.', '');
+    }
+
+    public function formattedPaymentTotal(): string
+    {
+        return $this->formattedEuroAmount($this->paymentTotalCents());
     }
 }

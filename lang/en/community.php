@@ -1,0 +1,50 @@
+<?php
+
+return [
+    'meta_title' => 'House community and events in Vienna',
+    'meta_description' => 'International housemates, shared kitchens, and house events in Vienna: barbecue, poker night, and Friday beers. Demo calendar for the RentVie portfolio.',
+    'hero_eyebrow' => 'House life',
+    'hero_heading' => 'Meet your housemates before you unpack.',
+    'hero_lead' => 'The rooms are furnished. The week is not empty. Shared kitchens, courtyard barbecues, and a small calendar of house events for people who arrived last month from somewhere else.',
+    'beats' => [
+        [
+            'label' => 'Shared kitchens',
+            'copy' => 'Most listings are WGs. You cook next to people who also needed a Meldezettel and an English lease.',
+        ],
+        [
+            'label' => 'House events',
+            'copy' => 'Barbecue, poker, Friday beers. Some nights are open; a few are for residents after they sign.',
+        ],
+        [
+            'label' => 'The city, together',
+            'copy' => 'Nobody expects you to know the Bezirke on day one. The house is a first map.',
+        ],
+    ],
+    'upcoming_heading' => 'Upcoming in the houses',
+    'upcoming_lead' => 'Demo events for this portfolio rebuild. RSVP is stored locally; it is not a real ticket.',
+    'past_heading' => 'Recently in the houses',
+    'empty' => 'No upcoming house events are published right now.',
+    'residents_only' => 'Residents only',
+    'residents_gate' => 'Sign your lease to join this one.',
+    'spots' => ':going / :capacity going',
+    'full' => 'Full',
+    'rsvp' => 'I am in',
+    'rsvp_login' => 'Log in to RSVP',
+    'cancel_rsvp' => 'Cancel RSVP',
+    'rsvp_confirmed' => 'You are on the list for this house event.',
+    'rsvp_cancelled' => 'Your RSVP was removed.',
+    'rsvp_full' => 'This event is already full.',
+    'rsvp_unavailable' => 'This event cannot be reserved right now.',
+    'cta_copy' => 'Still looking for a room?',
+    'cta_rooms' => 'Browse available rooms',
+    'kinds' => [
+        'barbecue' => 'Barbecue',
+        'poker' => 'Poker night',
+        'beer' => 'Beer evening',
+        'brunch' => 'Brunch',
+        'other' => 'House event',
+    ],
+    'home_teaser_heading' => 'House events this month',
+    'home_teaser_copy' => 'Barbecue in the courtyard, kitchen poker, Friday beers. A small calendar for people who just moved in.',
+    'home_teaser_cta' => 'See the community calendar',
+];

@@ -46,6 +46,15 @@ it('generates a bilingual contract pdf and marks the lease as sent', function ()
 
     Storage::disk('local')->assertExists($lease->contract_pdf_path);
     expect(Storage::disk('local')->get($lease->contract_pdf_path))->toStartWith('%PDF');
+
+    $html = view('leases.contract', ['lease' => $lease->load(['user', 'room.property.district'])])->render();
+
+    expect($html)->toContain($lease->room->depositFormatted())
+        ->and($html)->toContain($lease->room->monthlyRentFormatted())
+        ->and($html)->toContain($lease->formattedPaymentTotal())
+        ->and($html)->toContain(__('lease.payment_title', locale: 'en'))
+        ->and($html)->not->toContain('later phase')
+        ->and($html)->not->toContain('spätere Phase');
 });
 
 it('lets the tenant and an admin download the contract pdf', function () {

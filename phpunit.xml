@@ -36,5 +36,9 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="STRIPE_KEY" value="pk_test_cashier"/>
+        <env name="STRIPE_SECRET" value="sk_test_cashier"/>
+        <env name="STRIPE_WEBHOOK_SECRET" value="whsec_test_secret"/>
+        <env name="CASHIER_CURRENCY" value="eur"/>
     </php>
 </phpunit>

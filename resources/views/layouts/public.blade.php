@@ -29,6 +29,7 @@
                 <a href="{{ route('home') }}" class="font-serif text-2xl tracking-tight text-pine">{{ __('nav.brand') }}</a>
                 <nav class="flex flex-wrap items-center gap-4 text-sm font-medium">
                     <a href="{{ route('home') }}" class="hover:text-brick">{{ __('nav.rooms') }}</a>
+                    <a href="{{ route('community.index') }}" class="hover:text-brick">{{ __('nav.community') }}</a>
                     @auth
                         <a href="{{ route('dashboard') }}" class="hover:text-brick">{{ __('nav.my_applications') }}</a>
                         @if(auth()->user()->isAdmin())
@@ -52,6 +53,9 @@
         <footer class="mt-16 border-t border-ink/10 px-4 py-10 text-sm text-ink/70">
             <div class="mx-auto max-w-6xl space-y-3">
                 <p class="font-serif text-lg text-ink">{{ __('nav.brand') }}</p>
+                <p>
+                    <a href="{{ route('community.index') }}" class="text-brick hover:underline">{{ __('nav.community') }}</a>
+                </p>
                 <p>{{ __('nav.footer_disclaimer') }}</p>
             </div>
         </footer>

@@ -5,7 +5,7 @@ namespace App\Livewire;
 use App\Enums\ListingKind;
 use App\Enums\RoomType;
 use App\Models\District;
-use App\Models\Room;
+use App\Services\Catalog\RoomGridCache;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -40,30 +40,17 @@ class RoomIndex extends Component
         }
     }
 
-    public function render(): View
+    public function render(RoomGridCache $grid): View
     {
-        $rooms = Room::query()
-            ->published()
-            ->whereDoesntHave('occupyingLease')
-            ->with(['property.district', 'amenities', 'coverImage'])
-            ->when($this->district, fn ($query) => $query->whereHas(
-                'property',
-                fn ($propertyQuery) => $propertyQuery->where('district_id', $this->district),
-            ))
-            ->when($this->kind, fn ($query) => $query->whereHas(
-                'property',
-                fn ($propertyQuery) => $propertyQuery->where('kind', $this->kind),
-            ))
-            ->when($this->type, fn ($query) => $query->where('type', $this->type))
-            ->when($this->min_price, fn ($query) => $query->where('monthly_rent_cents', '>=', ((int) $this->min_price) * 100))
-            ->when($this->max_price, fn ($query) => $query->where('monthly_rent_cents', '<=', ((int) $this->max_price) * 100))
-            ->when($this->available_from, fn ($query) => $query->availableOn($this->available_from))
-            ->orderBy('available_from')
-            ->orderBy('id')
-            ->paginate(9);
-
         return view('livewire.room-index', [
-            'rooms' => $rooms,
+            'rooms' => $grid->paginate([
+                'district' => $this->district,
+                'min_price' => $this->min_price,
+                'max_price' => $this->max_price,
+                'available_from' => $this->available_from,
+                'type' => $this->type,
+                'kind' => $this->kind,
+            ], (int) $this->getPage()),
             'districts' => District::query()->orderBy('number')->get(),
             'types' => RoomType::cases(),
             'kinds' => ListingKind::cases(),
