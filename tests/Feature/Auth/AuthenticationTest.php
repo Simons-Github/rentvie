@@ -5,7 +5,10 @@ use App\Models\User;
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
 
-    $response->assertStatus(200);
+    $response->assertStatus(200)
+        ->assertSee(__('nav.demo_login_heading'))
+        ->assertSee('maya@example.com')
+        ->assertDontSee('admin@rentvie.test');
 });
 
 test('users can authenticate using the login screen', function () {

@@ -100,9 +100,30 @@ it('omits CSP on inline lease pdfs so the browser viewer can render in the dashb
         ->get(route('leases.contract', $lease))
         ->assertOk()
         ->assertHeader('content-type', 'application/pdf')
-        ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        ->assertHeaderMissing('X-Frame-Options')
+        ->assertHeaderMissing('X-Robots-Tag');
 
-    expect($response->headers->get('Content-Security-Policy'))->toBeNull();
+    expect($response->headers->get('Content-Security-Policy'))->toBe("frame-ancestors 'self'");
+});
+
+it('embeds the contract pdf with a same-origin iframe on the dashboard', function () {
+    Storage::fake('local');
+
+    $tenant = applicant(['name' => 'Maya Applicant']);
+    $lease = sentLeaseFor($tenant);
+    $previewUrl = route('leases.contract', $lease, absolute: false);
+
+    $this->actingAs($tenant)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee($previewUrl, false)
+        ->assertSee('wire:ignore', false);
+
+    $csp = $this->actingAs($tenant)->get(route('dashboard'))->headers->get('Content-Security-Policy');
+
+    expect($csp)
+        ->toContain("frame-src 'self' blob:")
+        ->toContain("object-src 'self' blob:");
 });
 
 it('forbids another applicant from downloading a lease pdf', function () {

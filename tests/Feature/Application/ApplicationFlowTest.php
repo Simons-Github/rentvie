@@ -400,3 +400,61 @@ it('forbids withdrawing an application that is no longer open', function (Applic
     ApplicationStatus::Rejected,
     ApplicationStatus::Withdrawn,
 ]);
+
+it('attaches sample documents instead of accepting uploads on the public demo', function () {
+    config(['rentvie.sample_documents_only' => true]);
+    Storage::fake('local');
+    Notification::fake();
+
+    $room = Room::factory()->published()->create();
+    $user = applicant();
+
+    Livewire::actingAs($user)
+        ->test(ApplicationWizard::class, ['room' => $room])
+        ->set('desired_move_in', max(now()->toDateString(), $room->available_from->toDateString()))
+        ->set('desired_duration_months', 6)
+        ->set('motivation', validMotivation())
+        ->call('nextStep')
+        ->assertSee(__('application.documents_sample_help'))
+        ->assertDontSee(__('application.document_types.passport_id'))
+        ->call('nextStep')
+        ->assertSee(__('application.documents_sample_files'))
+        ->call('submit')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('dashboard'));
+
+    $application = Application::query()->first();
+
+    expect($application)->not->toBeNull()
+        ->and($application->documents)->toHaveCount(2)
+        ->and($application->documents->pluck('original_name')->all())->toEqualCanonicalizing([
+            'sample-passport.pdf',
+            'sample-student-certificate.pdf',
+        ]);
+});
+
+it('rejects identity file bindings when sample documents are required', function () {
+    config(['rentvie.sample_documents_only' => true]);
+    Storage::fake('local');
+
+    $room = Room::factory()->published()->create();
+
+    Livewire::actingAs(applicant())
+        ->test(ApplicationWizard::class, ['room' => $room])
+        ->set('passport', UploadedFile::fake()->image('passport.jpg'))
+        ->assertHasErrors(['form']);
+});
+
+it('does not issue a livewire upload url when sample documents are required', function () {
+    config(['rentvie.sample_documents_only' => true]);
+
+    $room = Room::factory()->published()->create();
+
+    Livewire::actingAs(applicant())
+        ->test(ApplicationWizard::class, ['room' => $room])
+        ->call('_startUpload', 'passport', [
+            ['name' => 'id.pdf', 'size' => 100, 'type' => 'application/pdf'],
+        ], false)
+        ->assertHasErrors(['form'])
+        ->assertNotDispatched('upload:generatedSignedUrl');
+});

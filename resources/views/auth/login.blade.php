@@ -2,6 +2,16 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
+    @if (\App\Support\PortfolioDemo::showsDemoApplicantLogin())
+        <div class="mb-6 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
+            <p class="font-medium text-foreground">{{ __('nav.demo_login_heading') }}</p>
+            <p class="mt-1">{{ __('nav.demo_login_help', [
+                'email' => config('rentvie.demo_applicant_email'),
+                'password' => config('rentvie.demo_applicant_password'),
+            ]) }}</p>
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('login') }}">
         @csrf
 

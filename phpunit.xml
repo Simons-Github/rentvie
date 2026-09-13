@@ -42,5 +42,9 @@
         <env name="STRIPE_SECRET" value="sk_test_cashier"/>
         <env name="STRIPE_WEBHOOK_SECRET" value="whsec_test_secret"/>
         <env name="CASHIER_CURRENCY" value="eur"/>
+        <env name="REGISTRATION_ENABLED" value="true"/>
+        <env name="RENTVIE_INDEXABLE" value="false"/>
+        <env name="FORCE_HTTPS" value="false"/>
+        <env name="FILESYSTEM_DISK_SERVE" value="false"/>
     </php>
 </phpunit>

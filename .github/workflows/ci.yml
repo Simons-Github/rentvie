@@ -45,6 +45,9 @@ jobs:
       - name: Pint
         run: vendor/bin/pint --test
 
+      - name: Build assets
+        run: npm run build
+
       - name: Tests
         env:
           DB_CONNECTION: mysql

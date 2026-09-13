@@ -13,10 +13,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
+        ->middleware('registration')
         ->name('register');
 
     Route::post('register', [RegisteredUserController::class, 'store'])
-        ->middleware('throttle:register');
+        ->middleware(['registration', 'throttle:register']);
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

@@ -15,7 +15,7 @@ it('keeps the production CSP free of the Vite dev server', function () {
 
     expect($csp)
         ->toContain("style-src 'self' 'unsafe-inline' https://fonts.bunny.net")
-        ->toContain("frame-src 'self' https://www.openstreetmap.org https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com")
+        ->toContain("frame-src 'self' blob: https://www.openstreetmap.org https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com")
         ->not->toContain('5173');
 });
 

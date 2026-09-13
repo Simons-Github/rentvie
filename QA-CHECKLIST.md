@@ -80,3 +80,13 @@ Use a real browser at **375px**, **768px**, and **1280px**. Seeded login: `maya@
 - [ ] Guest and Maya (applicant) get 403 at `/horizon`. Admin (`admin@rentvie.test`) can open the dashboard.
 - [ ] With Redis running, `QUEUE_CONNECTION=redis` and `php artisan horizon`, accept an application: the PDF job shows in Horizon and the lease becomes `sent`.
 - [ ] Without Redis, `QUEUE_CONNECTION=database` plus `php artisan queue:work` still processes mail and PDFs; Horizon itself will not start. Redis remains optional for the room grid (`CACHE_STORE=redis`).
+
+## 11. Public demo guards
+
+- [ ] A pine demo banner is visible on home, login, dashboard, and `/admin/login`: not a real rental, no real IDs or live cards.
+- [ ] Footer links **Imprint** and **Privacy**. Those pages say the site is a portfolio project.
+- [ ] Response includes `X-Robots-Tag: noindex, nofollow`. `/robots.txt` disallows `/`.
+- [ ] `/register` is available **locally**. On a production-like deploy it is 404 and the header has no “Get started”.
+- [ ] Login shows the applicant demo email. Admin password is not printed.
+- [ ] Stripe live keys (`pk_live_` / `sk_live_`) must not be in `.env`; the app should refuse to start checkout with them.
+- [ ] The apply wizard does not show file inputs; submit still attaches the bundled sample PDFs.

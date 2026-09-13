@@ -39,17 +39,23 @@
 
         @if ($step === 2)
             <div class="space-y-4">
-                <p class="text-sm text-muted-foreground">{{ __('application.documents_help') }}</p>
-                <label class="block text-sm font-medium">
-                    {{ __('application.document_types.passport_id') }}
-                    <input type="file" wire:model="passport" class="mt-1 block w-full text-sm">
-                    @error('passport') <span class="text-brick">{{ $message }}</span> @enderror
-                </label>
-                <label class="block text-sm font-medium">
-                    {{ __('application.document_types.student_certificate') }}
-                    <input type="file" wire:model="student_certificate" class="mt-1 block w-full text-sm">
-                    @error('student_certificate') <span class="text-brick">{{ $message }}</span> @enderror
-                </label>
+                @if (\App\Support\PortfolioDemo::usesSampleDocuments())
+                    <p class="text-sm text-muted-foreground">{{ __('application.documents_sample_help') }}</p>
+                    <p class="rounded-lg bg-muted px-4 py-3 text-sm">{{ __('application.documents_sample_files') }}</p>
+                @else
+                    <p class="text-sm text-muted-foreground">{{ __('application.documents_help') }}</p>
+                    <p class="text-sm font-medium text-brick">{{ __('application.documents_no_real_ids') }}</p>
+                    <label class="block text-sm font-medium">
+                        {{ __('application.document_types.passport_id') }}
+                        <input type="file" wire:model="passport" class="mt-1 block w-full text-sm">
+                        @error('passport') <span class="text-brick">{{ $message }}</span> @enderror
+                    </label>
+                    <label class="block text-sm font-medium">
+                        {{ __('application.document_types.student_certificate') }}
+                        <input type="file" wire:model="student_certificate" class="mt-1 block w-full text-sm">
+                        @error('student_certificate') <span class="text-brick">{{ $message }}</span> @enderror
+                    </label>
+                @endif
             </div>
         @endif
 
@@ -57,7 +63,7 @@
             <dl class="space-y-3 text-sm">
                 <div><dt class="font-semibold">{{ __('application.review_move_in') }}</dt><dd class="text-muted-foreground">{{ __('application.review_stay', ['date' => $desired_move_in, 'months' => $desired_duration_months]) }}</dd></div>
                 <div><dt class="font-semibold">{{ __('application.review_motivation') }}</dt><dd class="text-muted-foreground">{{ $motivation }}</dd></div>
-                <div><dt class="font-semibold">{{ __('application.review_documents') }}</dt><dd class="text-muted-foreground">{{ $passport?->getClientOriginalName() }} · {{ $student_certificate?->getClientOriginalName() }}</dd></div>
+                <div><dt class="font-semibold">{{ __('application.review_documents') }}</dt><dd class="text-muted-foreground">{{ \App\Support\PortfolioDemo::usesSampleDocuments() ? __('application.documents_sample_files') : ($passport?->getClientOriginalName().' · '.$student_certificate?->getClientOriginalName()) }}</dd></div>
             </dl>
             @error('form') <p class="mt-3 text-sm text-brick">{{ $message }}</p> @enderror
         @endif

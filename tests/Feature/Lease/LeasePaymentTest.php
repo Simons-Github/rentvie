@@ -38,6 +38,17 @@ it('creates a stripe checkout session for a signed lease', function () {
         ->and($this->gateway->created[0]['deposit'] + $this->gateway->created[0]['rent'])->toBe($lease->paymentTotalCents());
 });
 
+it('refuses checkout when a live stripe secret is configured', function () {
+    config(['cashier.secret' => 'sk_live_not_allowed']);
+
+    $tenant = applicant(['name' => 'Maya Applicant']);
+    $lease = signedLeaseFor($tenant);
+
+    $this->actingAs($tenant)
+        ->post(route('leases.checkout', $lease))
+        ->assertServerError();
+});
+
 it('activates a lease when a signed checkout webhook has a valid signature', function () {
     Notification::fake();
 

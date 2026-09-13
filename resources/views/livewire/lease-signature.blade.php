@@ -10,13 +10,13 @@
     @endif
 
     @if ($lease->hasContractPdf())
-        <div class="mt-4">
+        <div class="mt-4" wire:ignore>
             <iframe
-                src="{{ route('leases.contract', $lease) }}"
+                src="{{ route('leases.contract', $lease, absolute: false) }}"
                 title="{{ __('dashboard.lease.pdf_title') }}"
                 class="h-80 w-full rounded-xl border border-border bg-white"
             ></iframe>
-            <a href="{{ route('leases.contract', ['lease' => $lease, 'download' => 1]) }}" class="mt-2 inline-block text-sm font-medium text-pine hover:underline">
+            <a href="{{ route('leases.contract', ['lease' => $lease, 'download' => 1], false) }}" class="mt-2 inline-block text-sm font-medium text-pine hover:underline">
                 {{ __('dashboard.lease.download') }}
             </a>
         </div>

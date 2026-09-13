@@ -15,8 +15,7 @@ class DatabaseSeeder extends Seeder
 
         if (app()->environment(['local', 'testing'])) {
             $this->call(DemoListingSeeder::class);
+            $this->call(CommunityEventSeeder::class);
         }
-
-        $this->call(CommunityEventSeeder::class);
     }
 }

@@ -88,12 +88,20 @@ Seeded listings are Unsplash placeholders, clearly marked as demo copy.
 
 ## Before a production or public demo deploy
 
-1. **Do not run `DemoListingSeeder` in that environment.** `php artisan db:seed` already skips it outside `local`/`testing`. Replace inventory out of band and create a single operator account.
+This is a **recruiter demo**, not a live rental product. The app already closes registration, attaches sample PDFs instead of identity uploads, refuses Stripe live keys, noindexes the site, and refuses to boot with `APP_DEBUG=true` or a publicly served private disk.
+
+1. **Do not run `DemoListingSeeder` in that environment.** `php artisan db:seed` already skips listings and community events outside `local`/`testing`. Seed a public demo with `php artisan db:seed --class=ShowcaseSeeder` after setting `SHOWCASE_ADMIN_EMAIL`, a strong `SHOWCASE_ADMIN_PASSWORD` (not `password`, at least 12 characters), and `SHOWCASE_APPLICANT_PASSWORD`. Point `RENTVIE_DEMO_APPLICANT_PASSWORD` at the same applicant password so the login page can show it.
 2. Generate a new `APP_KEY`. Confirm `.env` / host secrets are unique to that environment and are not committed.
-3. Set `APP_DEBUG=false`, `APP_ENV=production`, and force HTTPS (`SESSION_SECURE_COOKIE=true` behind TLS).
-4. Point mail, queue, and database at non-local services. Keep private files off a public disk: `FILESYSTEM_DISK=local` must stay at `storage/app/private`, or use `FILESYSTEM_DISK=s3` with a private bucket. Never expose application documents or lease PDFs.
+3. Set `APP_DEBUG=false`, `APP_ENV=production`, `FORCE_HTTPS=true`, and `SESSION_SECURE_COOKIE=true` behind TLS. Match `APP_URL` to the public hostname (including `https://`).
+4. Point mail, queue, and database at non-local services. Keep `MAIL_MAILER=log` unless you really want reset mail to leave the server. Keep private files off a public disk: `FILESYSTEM_DISK=local` must stay at `storage/app/private` with `FILESYSTEM_DISK_SERVE=false`, or use `FILESYSTEM_DISK=s3` with a private bucket. Never expose application documents or lease PDFs.
 5. Set `SENTRY_LARAVEL_DSN` if you want error reports. Keep `SENTRY_SEND_DEFAULT_PII=false`.
-6. Run `composer audit` and `npm audit`. Wipe any previously seeded PII with a fresh migrate (no demo seeder).
+6. Run `composer audit` and `npm audit`. Wipe any previously seeded PII with a fresh migrate (no local demo seeder).
+7. Keep Stripe on **test-mode** keys. The app refuses to boot or start checkout if `STRIPE_KEY` / `STRIPE_SECRET` look like live keys.
+8. Registration is closed in production. The apply wizard attaches sample PDFs instead of accepting identity uploads (`RENTVIE_SAMPLE_DOCUMENTS_ONLY=false` is ignored there). `robots.txt` and `X-Robots-Tag` default to noindex.
+9. Put your real name and a real contact address in `RENTVIE_OPERATOR_NAME` and `RENTVIE_OPERATOR_EMAIL` so `/imprint` and `/privacy` are not `@rentvie.test`.
+10. Run a queue worker (`php artisan horizon` or `queue:work`) and cron `* * * * * php artisan schedule:run`. Shared Maya/Jonas accounts collect leftover applications — reset periodically with `php artisan migrate:fresh` then `ShowcaseSeeder` again.
+
+What you still have to provision yourself (hosting, DNS, secrets) is listed at the end of this README under **Public demo — operator setup**.
 
 ## How double-booking is prevented
 
@@ -113,14 +121,52 @@ Tests cover sequential double-accept, the unique constraint, and a two-connectio
 
 ## Security notes
 
-- Application files live on the private default disk (`local`, or `s3` when `FILESYSTEM_DISK=s3`). There is no public URL. Download goes through `application-documents.show` after the policy check.
-- Uploads are limited to PDF/JPG/PNG, 5 MB, and at most three files. MIME type is taken from file content, not the extension or the client-supplied Content-Type.
-- Login, register, apply, withdraw, upload, and community RSVP routes are rate-limited. Security headers (CSP, X-Frame-Options, nosniff) are applied globally.
-- Registration marks the email verified immediately so the demo funnel is usable with the `log` mail driver. `User` does not implement `MustVerifyEmail`, so the `verified` middleware is not an access-control boundary. Do not treat that as production email proof.
-- PII kept in the demo: name, email, move-in date, motivation, ID and student certificate. Treat it as disposable; wipe with `php artisan migrate:fresh --seed`. Accounts with applications or leases cannot be deleted from the profile screen.
+- Application files live on the private default disk (`local`, or `s3` when `FILESYSTEM_DISK=s3`). There is no public URL. Download goes through `application-documents.show` after the policy check. The local disk is not HTTP-served (`FILESYSTEM_DISK_SERVE=false`).
+- Uploads are limited to PDF/JPG/PNG, 5 MB, and at most three files. MIME type is taken from file content, not the extension or the client-supplied Content-Type. Outside local/testing the wizard attaches bundled sample PDFs instead and rejects identity file bindings; a `RENTVIE_SAMPLE_DOCUMENTS_ONLY=false` override is ignored there.
+- Login, register, apply, withdraw, upload, and community RSVP routes are rate-limited. Security headers (CSP, X-Frame-Options, nosniff, noindex) are applied globally. `/register` is 404 outside local and testing.
+- Registration marks the email verified immediately so the **local** demo funnel is usable with the `log` mail driver. `User` does not implement `MustVerifyEmail`, so the `verified` middleware is not an access-control boundary. Do not treat that as production email proof.
+- PII kept in the local demo: name, email, move-in date, motivation, ID and student certificate. Treat it as disposable; wipe with `php artisan migrate:fresh --seed`. Accounts with applications or leases cannot be deleted from the profile screen. Imprint and privacy pages are at `/imprint` and `/privacy`.
 
-CI runs on GitHub Actions: Pint, Pest against MySQL, `composer audit`, and `npm audit` (advisory, non-blocking).
+CI runs on GitHub Actions: Pint, Vite build, Pest against MySQL, `composer audit`, and `npm audit` (advisory, non-blocking).
 
 ## Phase 2
 
 E-signature, Stripe test checkout, the house community calendar (`/community`), en/de UI locale switching (persisted on the user for follow-up mail), YouTube/Vimeo room tours, automated follow-up emails (`php artisan follow-ups:send`), Redis caching for the public room grid, Laravel Horizon (`/horizon`, Redis queues), optional Sentry, and optional private S3 are in place. Stripe Connect is out of scope; Checkout is the demo payment path. A public blog is not on this branch.
+
+## Phase 3 (not in scope)
+
+A live Vienna rental product is a different project. Deferred on purpose:
+
+- Austrian tenancy contracts, qualified e-signature, Impressum as a real company, AGB/KSchG
+- Live Stripe keys, Connect/payouts, refunds, invoices
+- Real email verification, GDPR export/erasure (including document purge), retention schedules
+- Admin lease end / room turnover, 2FA, PHPStan, automated deploy
+- German transactional mail for accept/reject/paid (only follow-up reminders are translated today)
+
+## Public demo — operator setup
+
+The application code cannot create a host, domain, TLS certificate, or Stripe account. After the repo is deployed, you still need:
+
+1. **Host** with PHP 8.3, MySQL 8, Composer, Node 22 (build assets on CI or on the server), and Redis if you want Horizon plus the room-grid cache. Laravel Forge, Ploi, or a small VPS all work. There is no Docker/Forge recipe in this repo.
+2. **Domain + TLS.** Point DNS at the host. Terminate HTTPS. Set `APP_URL` to that `https://` origin, `FORCE_HTTPS=true`, and `SESSION_SECURE_COOKIE=true`.
+3. **Secrets on the host only** (copy the commented block at the bottom of `.env.example`). Generate `APP_KEY` on the server. Use a strong `SHOWCASE_ADMIN_PASSWORD`. Never commit `.env`.
+4. **Build and migrate** on the host:
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan key:generate --force
+php artisan migrate --force
+php artisan db:seed --class=ShowcaseSeeder
+php artisan storage:link
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+5. **Process manager:** a queue worker (`php artisan horizon` with Redis, or `php artisan queue:work`) and cron `* * * * * php artisan schedule:run`. Restart workers after each deploy.
+6. **Stripe test mode (optional).** Create a Stripe test account, paste `pk_test_` / `sk_test_` / `whsec_` into the host env, and add the endpoint `https://your-host/stripe/webhook` in the Stripe test dashboard. Card `4242 4242 4242 4242`.
+7. **Sentry (optional).** Create a Laravel project, paste the DSN, keep `SENTRY_SEND_DEFAULT_PII=false`.
+8. **Imprint contact.** Set `RENTVIE_OPERATOR_NAME` and `RENTVIE_OPERATOR_EMAIL` to values you actually read. `/imprint` is a portfolio disclaimer, not a company filing.
+9. **Smoke test** after DNS works: `/` shows the demo banner and rooms; `/register` is 404; `/login` shows the Maya credentials you configured; apply skips file inputs; `/admin` does not accept `password`; `X-Robots-Tag` is `noindex, nofollow`.
+10. **Periodic reset.** Maya and Jonas are shared accounts. When the funnel is cluttered, run `php artisan migrate:fresh` then `ShowcaseSeeder` again.
+
+Do not put live Stripe keys, real passports, or `APP_DEBUG=true` on that host. Live Stripe keys and debug mode refuse to boot.

@@ -40,7 +40,9 @@
                     </x-dropdown>
                 @else
                     <a href="{{ route('login') }}" class="text-sm font-medium text-foreground hover:text-pine">{{ __('nav.log_in') }}</a>
-                    <a href="{{ route('register') }}" class="inline-flex min-h-11 items-center rounded-full bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark">{{ __('nav.create_account') }}</a>
+                    @if (\App\Support\PortfolioDemo::registrationEnabled())
+                        <a href="{{ route('register') }}" class="inline-flex min-h-11 items-center rounded-full bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark">{{ __('nav.create_account') }}</a>
+                    @endif
                 @endauth
             </div>
 
@@ -81,7 +83,9 @@
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="flex min-h-11 items-center">{{ __('nav.log_in') }}</a>
-                    <a href="{{ route('register') }}" class="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-pine px-4 font-semibold text-white">{{ __('nav.create_account') }}</a>
+                    @if (\App\Support\PortfolioDemo::registrationEnabled())
+                        <a href="{{ route('register') }}" class="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-pine px-4 font-semibold text-white">{{ __('nav.create_account') }}</a>
+                    @endif
                 @endauth
                 <div class="pt-3">
                     <x-locale-switcher />

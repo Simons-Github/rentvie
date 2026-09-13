@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\PortfolioDemo;
 use App\Support\VideoTourUrl;
 use Closure;
 use Illuminate\Http\Request;
@@ -13,20 +14,36 @@ class SecurityHeaders
     {
         $response = $next($request);
 
-        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-
-        if (! str_contains((string) $response->headers->get('Content-Type'), 'application/pdf')) {
-            $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
-        }
 
         if ($request->secure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
+        if ($this->isPdf($response)) {
+            // Chrome's PDF viewer navigates the iframe internally. A full CSP or
+            // X-Frame-Options on the PDF document blanks the dashboard preview.
+            $response->headers->remove('X-Frame-Options');
+            $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'");
+
+            return $response;
+        }
+
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
+
+        if (! PortfolioDemo::isIndexable()) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
         return $response;
+    }
+
+    private function isPdf(Response $response): bool
+    {
+        return str_contains(strtolower((string) $response->headers->get('Content-Type')), 'application/pdf');
     }
 
     private function contentSecurityPolicy(): string
@@ -49,7 +66,8 @@ class SecurityHeaders
             "style-src {$styleSrc}",
             "font-src 'self' https://fonts.bunny.net data:",
             "script-src {$scriptSrc}",
-            'frame-src \'self\' https://www.openstreetmap.org '.implode(' ', VideoTourUrl::allowedFrameHosts()),
+            "object-src 'self' blob:",
+            'frame-src \'self\' blob: https://www.openstreetmap.org '.implode(' ', VideoTourUrl::allowedFrameHosts()),
             "connect-src {$connectSrc}",
         ]);
     }
