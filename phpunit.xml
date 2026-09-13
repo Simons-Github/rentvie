@@ -19,6 +19,8 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_KEY" value="base64:2fl+Ktvkfl+Fuz4Qp/Ej30NTvW6yCrHwM07qYEGTfVg=" force="true"/>
+        <env name="APP_URL" value="http://localhost"/>
         <env name="APP_LOCALE" value="en"/>
         <env name="APP_FALLBACK_LOCALE" value="en"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
