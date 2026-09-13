@@ -52,19 +52,8 @@ class SubmitApplicationAction
             ]);
         }
 
-        $allowedMimes = ['application/pdf', 'image/jpeg', 'image/png'];
-
         foreach ($payload['documents'] as $document) {
-            $detectedMimes = array_filter([
-                $document['file']->getMimeType(),
-                $document['file']->getClientMimeType(),
-            ]);
-
-            if (array_intersect($detectedMimes, $allowedMimes) === []) {
-                throw ValidationException::withMessages([
-                    'form' => __('application.errors.documents'),
-                ]);
-            }
+            $this->assertAllowedDocumentMime($document['file']);
         }
 
         $application = DB::transaction(function () use ($user, $room, $payload): Application {
@@ -79,7 +68,9 @@ class SubmitApplicationAction
 
             foreach ($payload['documents'] as $document) {
                 $file = $document['file'];
-                $path = $file->store('application-documents/'.$application->id, 'local');
+                $mime = $this->assertAllowedDocumentMime($file);
+                $disk = (string) config('filesystems.default');
+                $path = $file->store('application-documents/'.$application->id, $disk);
 
                 if (! is_string($path) || $path === '') {
                     throw new RuntimeException("Failed to store application document for application [{$application->id}].");
@@ -87,10 +78,10 @@ class SubmitApplicationAction
 
                 $application->documents()->create([
                     'type' => $document['type'],
-                    'disk' => 'local',
+                    'disk' => $disk,
                     'path' => $path,
                     'original_name' => $file->getClientOriginalName(),
-                    'mime' => $file->getMimeType() ?: $file->getClientMimeType(),
+                    'mime' => $mime,
                     'size' => $file->getSize(),
                 ]);
             }
@@ -101,5 +92,18 @@ class SubmitApplicationAction
         $user->notify((new ApplicationSubmittedNotification($application))->afterCommit());
 
         return $application;
+    }
+
+    private function assertAllowedDocumentMime(UploadedFile $file): string
+    {
+        $mime = $file->getMimeType();
+
+        if (! is_string($mime) || ! in_array($mime, ['application/pdf', 'image/jpeg', 'image/png'], true)) {
+            throw ValidationException::withMessages([
+                'form' => __('application.errors.documents'),
+            ]);
+        }
+
+        return $mime;
     }
 }

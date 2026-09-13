@@ -1,6 +1,7 @@
 @props(['application'])
 
 @php
+    use App\Enums\ApplicationStatus;
     use App\Enums\LeaseStatus;
 
     $leaseStatus = $application->lease?->status;
@@ -19,7 +20,13 @@
     $steps = [
         [
             'label' => __('dashboard.stepper.request_sent'),
-            'done' => in_array($application->status->value, ['submitted', 'under_review', 'accepted', 'rejected'], true),
+            'done' => in_array($application->status, [
+                ApplicationStatus::Submitted,
+                ApplicationStatus::UnderReview,
+                ApplicationStatus::Accepted,
+                ApplicationStatus::Rejected,
+                ApplicationStatus::Withdrawn,
+            ], true),
         ],
         [
             'label' => __('dashboard.stepper.in_review'),
@@ -46,6 +53,6 @@
 
 <ol {{ $attributes->merge(['class' => 'grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 md:grid-cols-6']) }}>
     @foreach ($steps as $step)
-        <li class="{{ $step['done'] ? 'font-semibold text-pine' : 'text-ink/40' }}">{{ $step['label'] }}</li>
+        <li class="{{ $step['done'] ? 'font-semibold text-pine' : 'text-muted-foreground' }}">{{ $step['label'] }}</li>
     @endforeach
 </ol>

@@ -10,10 +10,16 @@ use App\Http\Controllers\LeaseContractController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoomController;
+use App\Support\PortfolioDemo;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
+Route::view('/imprint', 'legal.imprint')->name('legal.imprint');
+Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
+Route::get('/robots.txt', fn () => response(PortfolioDemo::robotsContent(), 200, [
+    'Content-Type' => 'text/plain; charset=UTF-8',
+]))->name('robots');
 Route::get('/lang/{locale}', LocaleController::class)->name('locale.switch');
 Route::get('/rooms/{room:slug}', [RoomController::class, 'show'])->name('rooms.show');
 

@@ -4,34 +4,29 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-
+        @include('layouts.partials.robots')
         <title>{{ config('app.name', 'RentVie') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=source-sans-3:400,500,600,700|source-serif-4:600,700" rel="stylesheet" />
-
-        <!-- Scripts -->
+        @include('layouts.partials.fonts')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
+    <body class="bg-background font-sans text-foreground antialiased">
+        <x-demo-banner />
+        <div class="min-h-screen">
+            <x-site-header />
 
-            <!-- Page Heading -->
             @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <header class="border-b border-border">
+                    <div class="mx-auto max-w-6xl px-4 py-6">
                         {{ $header }}
                     </div>
                 </header>
             @endisset
 
-            <!-- Page Content -->
             <main>
                 {{ $slot }}
             </main>
+            <x-site-footer />
         </div>
         @livewireScripts
     </body>

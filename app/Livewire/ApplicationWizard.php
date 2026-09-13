@@ -6,11 +6,14 @@ use App\Actions\Application\SubmitApplicationAction;
 use App\Enums\DocumentType;
 use App\Models\Application;
 use App\Models\Room;
+use App\Support\PortfolioDemo;
+use App\Support\SampleApplicationDocument;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -19,7 +22,9 @@ use Throwable;
 
 class ApplicationWizard extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads {
+        _startUpload as startLivewireUpload;
+    }
 
     #[Locked]
     public Room $room;
@@ -56,7 +61,7 @@ class ApplicationWizard extends Component
             $this->validateOnly('motivation');
         }
 
-        if ($this->step === 2) {
+        if ($this->step === 2 && ! PortfolioDemo::usesSampleDocuments()) {
             $this->validateOnly('passport');
             $this->validateOnly('student_certificate');
         }
@@ -67,6 +72,24 @@ class ApplicationWizard extends Component
     public function previousStep(): void
     {
         $this->step = max(1, $this->step - 1);
+    }
+
+    #[Renderless]
+    public function _startUpload($name, $fileInfo, $isMultiple): void
+    {
+        $this->guardAgainstIdentityUploads();
+
+        $this->startLivewireUpload($name, $fileInfo, $isMultiple);
+    }
+
+    public function updatingPassport(): void
+    {
+        $this->guardAgainstIdentityUploads();
+    }
+
+    public function updatingStudentCertificate(): void
+    {
+        $this->guardAgainstIdentityUploads();
     }
 
     public function updatedPassport(): void
@@ -94,7 +117,13 @@ class ApplicationWizard extends Component
 
     public function submit(SubmitApplicationAction $action): void
     {
-        $this->validate();
+        if (PortfolioDemo::usesSampleDocuments()) {
+            $this->validateOnly('desired_move_in');
+            $this->validateOnly('desired_duration_months');
+            $this->validateOnly('motivation');
+        } else {
+            $this->validate();
+        }
         $this->authorize('apply', $this->room);
         $this->authorize('create', Application::class);
 
@@ -106,10 +135,15 @@ class ApplicationWizard extends Component
         }
         RateLimiter::hit($submitKey, 60);
 
-        /** @var TemporaryUploadedFile $passport */
-        $passport = $this->passport;
-        /** @var TemporaryUploadedFile $certificate */
-        $certificate = $this->student_certificate;
+        if (PortfolioDemo::usesSampleDocuments()) {
+            $passport = SampleApplicationDocument::passport();
+            $certificate = SampleApplicationDocument::studentCertificate();
+        } else {
+            /** @var TemporaryUploadedFile $passport */
+            $passport = $this->passport;
+            /** @var TemporaryUploadedFile $certificate */
+            $certificate = $this->student_certificate;
+        }
 
         try {
             $action->handle(auth()->user(), $this->room, [
@@ -207,6 +241,17 @@ class ApplicationWizard extends Component
         }
 
         return __('application.validation.document_upload_failed');
+    }
+
+    private function guardAgainstIdentityUploads(): void
+    {
+        if (! PortfolioDemo::usesSampleDocuments()) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'form' => __('application.documents_sample_help'),
+        ]);
     }
 
     private function hitUploadLimiter(): void

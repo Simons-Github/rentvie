@@ -54,7 +54,7 @@ class ConfirmLeasePaymentAction
             $amountTotal = $session['amount_total'] ?? null;
             $expected = $lease->paymentTotalCents();
 
-            if (is_numeric($amountTotal) && (int) $amountTotal !== $expected) {
+            if (! is_numeric($amountTotal) || (int) $amountTotal !== $expected) {
                 return;
             }
 

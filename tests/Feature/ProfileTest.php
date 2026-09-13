@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Application;
 use App\Models\User;
 
 test('profile page is displayed', function () {
@@ -67,6 +68,41 @@ test('user can delete their account', function () {
     $this->assertNull($user->fresh());
 });
 
+test('user cannot delete their account when an application exists', function () {
+    $user = applicant();
+    Application::factory()->for($user, 'user')->create();
+
+    $this->actingAs($user)
+        ->get('/profile')
+        ->assertOk()
+        ->assertSee(__('dashboard.cannot_delete_with_bookings'));
+
+    $this->actingAs($user)
+        ->from('/profile')
+        ->delete('/profile', [
+            'password' => 'password',
+        ])
+        ->assertSessionHasErrorsIn('userDeletion', 'password')
+        ->assertRedirect('/profile');
+
+    $this->assertNotNull($user->fresh());
+});
+
+test('user cannot delete their account when a lease exists', function () {
+    $user = applicant();
+    signedLeaseFor($user);
+
+    $this->actingAs($user)
+        ->from('/profile')
+        ->delete('/profile', [
+            'password' => 'password',
+        ])
+        ->assertSessionHasErrorsIn('userDeletion', 'password')
+        ->assertRedirect('/profile');
+
+    $this->assertNotNull($user->fresh());
+});
+
 test('correct password must be provided to delete account', function () {
     $user = User::factory()->create();
 
@@ -82,4 +118,24 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect('/profile');
 
     $this->assertNotNull($user->fresh());
+});
+
+test('guests are redirected away from the profile page', function () {
+    $this->get('/profile')->assertRedirect(route('login'));
+});
+
+test('profile email must be unique', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from('/profile')
+        ->patch('/profile', [
+            'name' => $user->name,
+            'email' => $other->email,
+        ])
+        ->assertSessionHasErrors('email')
+        ->assertRedirect('/profile');
+
+    expect($user->fresh()->email)->not->toBe($other->email);
 });

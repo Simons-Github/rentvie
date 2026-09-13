@@ -91,6 +91,26 @@ it('reminds tenants when a sent lease is still unsigned after 24 hours', functio
     expect($lease->fresh()->signature_reminder_sent_at)->not->toBeNull();
 });
 
+it('sends follow-up mail in the applicant preferred locale even when the app locale is english', function () {
+    $user = applicant(['locale' => 'de']);
+    $application = Application::factory()->for($user, 'user')->create();
+
+    $this->travel(48)->hours();
+
+    Notification::fake();
+
+    $this->artisan('follow-ups:send')->assertSuccessful();
+
+    expect(app()->getLocale())->toBe('en');
+
+    Notification::assertSentTo($user, ApplicationReviewReminderNotification::class, function (ApplicationReviewReminderNotification $notification) use ($user): bool {
+        $mail = $notification->toMail($user);
+
+        return $mail->subject === __('mail.application_review_reminder.subject', locale: 'de')
+            && $mail->actionText === __('mail.application_review_reminder.action', locale: 'de');
+    });
+});
+
 it('does not remind signed, draft, or freshly sent leases', function () {
     $unsigned = applicant();
     $signed = applicant();

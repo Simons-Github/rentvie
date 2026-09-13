@@ -8,6 +8,7 @@ use App\Models\Lease;
 use App\Models\User;
 use App\Payments\CheckoutSession;
 use App\Payments\LeaseCheckoutGateway;
+use App\Support\StripeTestMode;
 use Illuminate\Support\Facades\DB;
 
 class CreateLeaseCheckoutSessionAction
@@ -16,6 +17,8 @@ class CreateLeaseCheckoutSessionAction
 
     public function handle(Lease $lease, User $user): CheckoutSession
     {
+        StripeTestMode::assertConfiguredKeysAreTestMode();
+
         $prepared = DB::transaction(function () use ($lease, $user): Lease {
             $locked = Lease::query()
                 ->whereKey($lease->id)

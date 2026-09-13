@@ -8,6 +8,7 @@ use App\Enums\LeaseStatus;
 use App\Exceptions\RoomAlreadyOccupiedException;
 use App\Models\Application;
 use App\Models\Lease;
+use App\Models\Property;
 use App\Models\Room;
 use App\Notifications\ApplicationAcceptedNotification;
 use App\Notifications\ApplicationRejectedNotification;
@@ -18,6 +19,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 it('treats a published room without a lease as available', function () {
     $room = Room::factory()->published()->create([
@@ -190,6 +192,60 @@ it('stores documents and notifies on submit', function () {
     Notification::assertSentTo($user, ApplicationSubmittedNotification::class);
 });
 
+it('rejects documents whose content mime is not allowed even if the client mime is spoofed', function () {
+    Storage::fake('local');
+
+    $room = Room::factory()->published()->create([
+        'available_from' => now()->subDay(),
+    ]);
+    $path = tempnam(sys_get_temp_dir(), 'doc');
+    file_put_contents($path, 'this is not a pdf or image');
+    $spoofed = new UploadedFile($path, 'passport.pdf', 'application/pdf', UPLOAD_ERR_OK, true);
+
+    try {
+        expect(fn () => app(SubmitApplicationAction::class)->handle(applicant(), $room, [
+            'desired_move_in' => now()->toDateString(),
+            'desired_duration_months' => 6,
+            'motivation' => 'I am moving to Vienna for a semester.',
+            'documents' => [
+                ['type' => DocumentType::PassportId, 'file' => $spoofed],
+                ['type' => DocumentType::StudentCertificate, 'file' => UploadedFile::fake()->create('studies.pdf', 200, 'application/pdf')],
+            ],
+        ]))->toThrow(ValidationException::class);
+    } finally {
+        @unlink($path);
+    }
+
+    expect(Application::query()->count())->toBe(0);
+});
+
+it('stores application documents on the configured filesystem disk', function () {
+    Notification::fake();
+    config(['filesystems.default' => 's3']);
+    Storage::fake('s3');
+
+    $room = Room::factory()->published()->create([
+        'available_from' => now()->subDay(),
+    ]);
+    $user = applicant();
+    $passport = UploadedFile::fake()->create('passport.pdf', 200, 'application/pdf');
+    $certificate = UploadedFile::fake()->create('studies.pdf', 200, 'application/pdf');
+
+    $application = app(SubmitApplicationAction::class)->handle($user, $room, [
+        'desired_move_in' => now()->toDateString(),
+        'desired_duration_months' => 6,
+        'motivation' => 'I am moving to Vienna for a semester.',
+        'documents' => [
+            ['type' => DocumentType::PassportId, 'file' => $passport],
+            ['type' => DocumentType::StudentCertificate, 'file' => $certificate],
+        ],
+    ]);
+
+    expect($application->documents)->toHaveCount(2)
+        ->and($application->documents->first()->disk)->toBe('s3');
+    Storage::disk('s3')->assertExists($application->documents->first()->path);
+});
+
 it('locks the room row while accepting an application', function () {
     $room = Room::factory()->published()->create();
 
@@ -223,4 +279,86 @@ it('locks the room row while accepting an application', function () {
     DB::rollBack();
 
     expect($timedOut)->toBeTrue();
+});
+
+it('treats an unpublished room or property as unavailable', function () {
+    $unpublishedRoom = Room::factory()->unpublished()->create([
+        'available_from' => now()->subDay(),
+    ]);
+    $hiddenProperty = Property::factory()->draft()->create();
+    $hiddenRoom = Room::factory()->create([
+        'property_id' => $hiddenProperty->id,
+        'is_published' => true,
+        'available_from' => now()->subDay(),
+    ]);
+
+    expect(app(AvailabilityService::class)->isAvailable($unpublishedRoom, now()))->toBeFalse()
+        ->and(app(AvailabilityService::class)->isAvailable($hiddenRoom, now()))->toBeFalse();
+});
+
+it('rejects a move-in date before the room is available', function () {
+    $room = Room::factory()->published()->create([
+        'available_from' => now()->addMonth(),
+    ]);
+
+    expect(app(AvailabilityService::class)->isAvailable($room, now()))->toBeFalse();
+});
+
+it('rejects a duplicate open application with a validation error before insert', function () {
+    Storage::fake('local');
+
+    $room = Room::factory()->published()->create([
+        'available_from' => now()->subDay(),
+    ]);
+    $user = applicant();
+
+    Application::factory()->for($room)->for($user, 'user')->create();
+
+    expect(fn () => app(SubmitApplicationAction::class)->handle($user, $room, [
+        'desired_move_in' => now()->toDateString(),
+        'desired_duration_months' => 6,
+        'motivation' => 'I am moving to Vienna for a semester.',
+        'documents' => applicationDocuments(),
+    ]))->toThrow(ValidationException::class);
+
+    expect(Application::query()->where('user_id', $user->id)->where('room_id', $room->id)->count())->toBe(1);
+});
+
+it('rejects a submit with no documents or more than three documents', function (int $count) {
+    Storage::fake('local');
+
+    $room = Room::factory()->published()->create([
+        'available_from' => now()->subDay(),
+    ]);
+    $documents = array_fill(0, $count, [
+        'type' => DocumentType::PassportId,
+        'file' => UploadedFile::fake()->create('passport.pdf', 200, 'application/pdf'),
+    ]);
+
+    expect(fn () => app(SubmitApplicationAction::class)->handle(applicant(), $room, [
+        'desired_move_in' => now()->toDateString(),
+        'desired_duration_months' => 6,
+        'motivation' => 'I am moving to Vienna for a semester.',
+        'documents' => $documents,
+    ]))->toThrow(ValidationException::class);
+
+    expect(Application::query()->count())->toBe(0);
+})->with([0, 4]);
+
+it('rejects a submit for an occupied room', function () {
+    Storage::fake('local');
+
+    $room = Room::factory()->published()->create([
+        'available_from' => now()->subDay(),
+    ]);
+    $winner = Application::factory()->for($room)->for(applicant(), 'user')->create();
+
+    app(AcceptApplicationAction::class)->handle($winner, admin());
+
+    expect(fn () => app(SubmitApplicationAction::class)->handle(applicant(), $room, [
+        'desired_move_in' => now()->toDateString(),
+        'desired_duration_months' => 6,
+        'motivation' => 'I am moving to Vienna for a semester.',
+        'documents' => applicationDocuments(),
+    ]))->toThrow(ValidationException::class);
 });

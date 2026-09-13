@@ -2,6 +2,16 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
+    @if (\App\Support\PortfolioDemo::showsDemoApplicantLogin())
+        <div class="mb-6 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
+            <p class="font-medium text-foreground">{{ __('nav.demo_login_heading') }}</p>
+            <p class="mt-1">{{ __('nav.demo_login_help', [
+                'email' => config('rentvie.demo_applicant_email'),
+                'password' => config('rentvie.demo_applicant_password'),
+            ]) }}</p>
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
@@ -27,14 +37,14 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-pine shadow-sm focus:ring-pine" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+                <input id="remember_me" type="checkbox" class="rounded border-border text-pine shadow-sm focus:ring-pine" name="remember">
+                <span class="ms-2 text-sm text-muted-foreground">{{ __('Remember me') }}</span>
             </label>
         </div>
 
         <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pine" href="{{ route('password.request') }}">
+                <a class="text-sm text-muted-foreground underline hover:text-foreground" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif

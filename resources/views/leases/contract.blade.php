@@ -61,11 +61,11 @@
     <table>
         <tr>
             <th>{{ __('lease.starts_on', locale: 'en') }} / {{ __('lease.starts_on', locale: 'de') }}</th>
-            <td>{{ $lease->starts_on->toFormattedDateString() }}</td>
+            <td>{{ $lease->starts_on->copy()->locale('en')->isoFormat('LL') }} / {{ $lease->starts_on->copy()->locale('de')->isoFormat('LL') }}</td>
         </tr>
         <tr>
             <th>{{ __('lease.ends_on', locale: 'en') }} / {{ __('lease.ends_on', locale: 'de') }}</th>
-            <td>{{ $lease->ends_on->toFormattedDateString() }}</td>
+            <td>{{ $lease->ends_on->copy()->locale('en')->isoFormat('LL') }} / {{ $lease->ends_on->copy()->locale('de')->isoFormat('LL') }}</td>
         </tr>
     </table>
 
@@ -108,9 +108,9 @@
     </div>
 
     <p class="muted">
-        {{ __('lease.generated_at', ['date' => now()->toFormattedDateString()], 'en') }}
+        {{ __('lease.generated_at', ['date' => now()->copy()->locale('en')->isoFormat('LL')], 'en') }}
         ·
-        {{ __('lease.generated_at', ['date' => now()->toFormattedDateString()], 'de') }}
+        {{ __('lease.generated_at', ['date' => now()->copy()->locale('de')->isoFormat('LL')], 'de') }}
     </p>
 </body>
 </html>

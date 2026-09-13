@@ -11,8 +11,11 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             DistrictSeeder::class,
-            DemoListingSeeder::class,
-            CommunityEventSeeder::class,
         ]);
+
+        if (app()->environment(['local', 'testing'])) {
+            $this->call(DemoListingSeeder::class);
+            $this->call(CommunityEventSeeder::class);
+        }
     }
 }

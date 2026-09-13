@@ -1,16 +1,22 @@
 <?php
 
+use App\Enums\DocumentType;
 use App\Enums\LeaseStatus;
 use App\Enums\RoleName;
+use App\Livewire\ApplicationWizard;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
 use App\Models\Lease;
+use App\Models\Room;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -32,6 +38,35 @@ pest()->extend(TestCase::class)
 function applicant(array $attributes = []): User
 {
     return User::factory()->applicant()->create($attributes);
+}
+
+function validMotivation(): string
+{
+    return 'I would really like to stay in this furnished Vienna room for my studies.';
+}
+
+/**
+ * @return array<int, array{type: DocumentType, file: UploadedFile}>
+ */
+function applicationDocuments(): array
+{
+    return [
+        ['type' => DocumentType::PassportId, 'file' => UploadedFile::fake()->create('passport.pdf', 200, 'application/pdf')],
+        ['type' => DocumentType::StudentCertificate, 'file' => UploadedFile::fake()->create('studies.pdf', 200, 'application/pdf')],
+    ];
+}
+
+function wizardOnReview(User $user, Room $room): Testable
+{
+    return Livewire::actingAs($user)
+        ->test(ApplicationWizard::class, ['room' => $room])
+        ->set('desired_move_in', max(now()->toDateString(), $room->available_from->toDateString()))
+        ->set('desired_duration_months', 6)
+        ->set('motivation', validMotivation())
+        ->call('nextStep')
+        ->set('passport', UploadedFile::fake()->image('passport.jpg'))
+        ->set('student_certificate', UploadedFile::fake()->image('certificate.jpg'))
+        ->call('nextStep');
 }
 
 function admin(array $attributes = []): User

@@ -1,9 +1,9 @@
 <?php
 
 return [
-    'page_title' => 'Apply — :title',
+    'page_title' => 'Apply to move in — :title',
     'back_to_room' => 'Back to room',
-    'heading' => 'Apply for :title',
+    'heading' => 'Apply to move in to :title',
     'rent_meta' => ':rent all-inclusive · :district',
     'steps' => [
         'stay' => '1. Stay',
@@ -14,9 +14,12 @@ return [
     'duration' => 'Length of stay (months)',
     'motivation' => 'Why this room?',
     'documents_help' => 'PDF, JPG or PNG, max 5 MB. Files stay private and are only visible to you and the landlord.',
+    'documents_no_real_ids' => 'Do not upload a real passport, national ID, or student certificate. This is a demo.',
+    'documents_sample_help' => 'This public demo does not accept identity files. Sample PDFs are attached for you so the funnel still works.',
+    'documents_sample_files' => 'Sample passport.pdf · sample-student-certificate.pdf (demo files, not yours)',
     'review_move_in' => 'Move-in',
     'review_stay' => ':date for :months months',
-    'review_motivation' => 'Motivation',
+    'review_motivation' => 'Why this room',
     'review_documents' => 'Documents',
     'back' => 'Back',
     'continue' => 'Continue',
@@ -52,6 +55,5 @@ return [
     'document_types' => [
         'passport_id' => 'Passport or national ID',
         'student_certificate' => 'Student certificate',
-        'other' => 'Other',
     ],
 ];

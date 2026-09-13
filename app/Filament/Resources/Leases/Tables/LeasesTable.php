@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Leases\Tables;
 
 use App\Enums\LeaseStatus;
 use App\Models\Lease;
-use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -56,7 +55,6 @@ class LeasesTable
             ])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
             ]);
     }
 }
